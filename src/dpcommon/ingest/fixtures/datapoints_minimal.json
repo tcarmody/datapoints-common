@@ -1,0 +1,14 @@
+{
+  "source": "datapoints",
+  "source_ref": "https://example.com/short-post",
+  "url": "https://example.com/short-post",
+  "title": "A post with no summary yet",
+  "author": null,
+  "published_at": null,
+  "content": null,
+  "summary": null,
+  "key_points": [],
+  "keywords": [],
+  "related_links": [],
+  "metadata": {}
+}

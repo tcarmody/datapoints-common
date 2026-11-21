@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source": "datapoints",
+  "source_ref": "https://example.com/2026/11/sqlite-wal",
+  "url": "https://example.com/2026/11/sqlite-wal",
+  "title": "SQLite's WAL mode, explained with benchmarks",
+  "author": "Ada Example",
+  "published_at": "2026-11-20T09:30:00+00:00",
+  "content": "Write-ahead logging changes how SQLite commits. Readers no longer block writers...",
+  "summary": "SQLite's write-ahead log lets readers and a writer run at once. The benchmarks show a 4x gain on mixed workloads.",
+  "key_points": [
+    "WAL mode lets readers proceed during a write",
+    "Checkpointing moves pages back into the main database file",
+    "Mixed read/write workloads ran four times faster"
+  ],
+  "keywords": ["sqlite", "wal", "databases"],
+  "related_links": [
+    {"url": "https://sqlite.org/wal.html", "title": "Write-Ahead Logging", "score": 0.91},
+    {"url": "https://example.org/checkpointing", "title": null, "score": null}
+  ],
+  "metadata": {
+    "site_name": "Example Engineering",
+    "word_count": 1840,
+    "reading_time_minutes": 8,
+    "featured_image": "https://example.com/img/wal.png",
+    "feed_name": "Example Engineering Blog"
+  }
+}
