@@ -24,7 +24,7 @@ neither `git` nor credentials (the Docker images have neither):
 dependencies = ["dpcommon"]          # or "dpcommon[openai,google]"
 
 [tool.uv.sources]
-dpcommon = { url = "https://github.com/tcarmody/datapoints-common/archive/refs/tags/v0.1.0.tar.gz" }
+dpcommon = { url = "https://github.com/tcarmody/datapoints-common/archive/refs/tags/v0.1.1.tar.gz" }
 ```
 
 `uv.lock` records the tarball's hash, so builds are reproducible.
@@ -102,7 +102,11 @@ uv run dpcommon-macapp run
 
 Configured per app in `[tool.dpcommon.macapp]` (see
 `src/dpcommon/macbuild/config.py` for every key). It uses the Command Line
-Tools toolchain unless `DEVELOPER_DIR` says otherwise, builds one SwiftPM
+Tools toolchain unless `DEVELOPER_DIR` says otherwise, with one exception:
+since CLT 27.2, the SDK's SwiftUI implements `@State` and other macros in a
+compiler plugin (`libSwiftUIMacros`) that ships only in Xcode.app, so when the
+CLT lack the plugin their SDK needs, it uses an installed Xcode that has it and
+says so. Setting `DEVELOPER_DIR` or `SDKROOT` turns that off. It builds one SwiftPM
 invocation per architecture and merges them with `lipo` (two `--arch` flags
 need Xcode's build system), finds the binary with `--show-bin-path`, and
 resolves signing identities to a SHA-1 hash so duplicate certificate names

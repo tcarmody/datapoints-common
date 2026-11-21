@@ -54,15 +54,88 @@ def _output(cmd: list[str | Path], **kwargs) -> str:
 # ---------------------------------------------------------------------------
 
 
+SWIFTUI_MACROS_PLUGIN = "libSwiftUIMacros.dylib"
+_PLUGIN_DIRS = (
+    "usr/lib/swift/host/plugins",
+    "Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins",
+)
+
+
+def has_swiftui_macros(developer_dir: Path) -> bool:
+    return any((developer_dir / d / SWIFTUI_MACROS_PLUGIN).exists() for d in _PLUGIN_DIRS)
+
+
+def sdk_uses_swiftui_macros(sdk: Path) -> bool:
+    """Whether the SDK's SwiftUI declares macros implemented by the SwiftUIMacros plugin."""
+    modules = sdk / "System/Library/Frameworks/SwiftUICore.framework"
+    return any(
+        'module: "SwiftUIMacros"' in interface.read_text(errors="ignore")
+        for interface in modules.glob("**/*-apple-macos.swiftinterface")
+    )
+
+
+def xcode_candidates() -> list[Path]:
+    """Developer dirs of installed Xcodes: the xcode-select one first."""
+    found: list[Path] = []
+    try:
+        selected = Path(_output(["xcode-select", "-p"]))
+        if str(selected).endswith(".app/Contents/Developer"):  # not the CLT
+            found.append(selected)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+    for app in sorted(Path("/Applications").glob("Xcode*.app")):
+        developer = app / "Contents/Developer"
+        if developer not in found:
+            found.append(developer)
+    return found
+
+
+def choose_developer_dir(
+    env: dict[str, str],
+    clt_dir: Path = CLT_DIR,
+    xcodes: list[Path] | None = None,
+) -> tuple[str | None, str | None]:
+    """
+    Return (DEVELOPER_DIR to use, warning to show).
+
+    Defaults to the standalone Command Line Tools, not Xcode: they ship swiftc,
+    the macOS SDK and SwiftPM, so an app builds on a Mac with no Xcode.app. An
+    explicit DEVELOPER_DIR or SDKROOT is always used as is.
+
+    The exception: since CLT 27.2, the SDK's SwiftUI implements macros such as
+    @State in a compiler plugin (libSwiftUIMacros) that ships only in
+    Xcode.app, so a SwiftUI app can't build on the CLT alone. When the CLT
+    lacks the plugin its SDK needs, use an installed Xcode that has it.
+    """
+    if env.get("DEVELOPER_DIR"):
+        return env["DEVELOPER_DIR"], None
+    if not (clt_dir / "usr/bin/swift").exists():
+        return None, None  # no CLT: let `swift` on PATH decide
+    if env.get("SDKROOT") or has_swiftui_macros(clt_dir) or not sdk_uses_swiftui_macros(clt_dir / "SDKs/MacOSX.sdk"):
+        return str(clt_dir), None
+
+    for xcode in xcode_candidates() if xcodes is None else xcodes:
+        if has_swiftui_macros(xcode):
+            return str(xcode), (
+                f"The Command Line Tools lack {SWIFTUI_MACROS_PLUGIN}, which their SDK's SwiftUI "
+                f"needs (for @State and other macros); using Xcode at {xcode} instead. "
+                f"Set DEVELOPER_DIR={clt_dir} to force the Command Line Tools."
+            )
+    return str(clt_dir), (
+        f"The Command Line Tools lack {SWIFTUI_MACROS_PLUGIN}, which their SDK's SwiftUI needs, "
+        "and no installed Xcode has it, so SwiftUI code using @State will fail to compile "
+        "(\"cannot find '$name' in scope\"). Install Xcode, or build against an older SDK "
+        f"with SDKROOT={clt_dir}/SDKs/MacOSX26.5.sdk if your code allows it."
+    )
+
+
 def select_swift() -> Path:
-    """
-    Default to the standalone Command Line Tools, not Xcode: they ship swiftc,
-    the macOS SDK and SwiftPM, so the app builds on a Mac with no Xcode.app.
-    Set DEVELOPER_DIR to use another toolchain.
-    """
-    if not os.environ.get("DEVELOPER_DIR") and (CLT_DIR / "usr/bin/swift").exists():
-        os.environ["DEVELOPER_DIR"] = str(CLT_DIR)
-    developer_dir = os.environ.get("DEVELOPER_DIR")
+    """Pick the toolchain (see choose_developer_dir) and check that swift runs."""
+    developer_dir, warning = choose_developer_dir(dict(os.environ))
+    if warning:
+        warn(warning)
+    if developer_dir:
+        os.environ["DEVELOPER_DIR"] = developer_dir
     if developer_dir and (Path(developer_dir) / "usr/bin/swift").exists():
         swift = Path(developer_dir) / "usr/bin/swift"
     else:

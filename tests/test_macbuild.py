@@ -142,6 +142,65 @@ def test_identity_falls_back_to_adhoc(identities):
     assert steps.resolve_identity(None) == "-"
 
 
+def _toolchain(root, *, swift=True, plugin=False, platform_plugin=False, sdk_macros=True):
+    if swift:
+        (root / "usr/bin").mkdir(parents=True)
+        (root / "usr/bin/swift").write_text("")
+    if plugin:
+        (root / "usr/lib/swift/host/plugins").mkdir(parents=True)
+        (root / "usr/lib/swift/host/plugins/libSwiftUIMacros.dylib").write_text("")
+    if platform_plugin:
+        d = root / "Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins"
+        d.mkdir(parents=True)
+        (d / "libSwiftUIMacros.dylib").write_text("")
+    module = root / "SDKs/MacOSX.sdk/System/Library/Frameworks/SwiftUICore.framework/Modules/SwiftUICore.swiftmodule"
+    module.mkdir(parents=True)
+    body = '@attached(accessor) public macro State() = #externalMacro(module: "SwiftUIMacros", type: "StateMacro")'
+    (module / "arm64e-apple-macos.swiftinterface").write_text(body if sdk_macros else "// no macros")
+    return root
+
+
+class TestChooseDeveloperDir:
+    def test_clt_with_plugin_is_used(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt", plugin=True)
+        assert steps.choose_developer_dir({}, clt, xcodes=[]) == (str(clt), None)
+
+    def test_clt_sdk_without_swiftui_macros_is_used(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt", sdk_macros=False)
+        xcode = _toolchain(tmp_path / "Xcode.app/Contents/Developer", platform_plugin=True)
+        assert steps.choose_developer_dir({}, clt, xcodes=[xcode]) == (str(clt), None)
+
+    def test_falls_back_to_xcode_with_the_plugin(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt")
+        old = _toolchain(tmp_path / "Xcode-old.app/Contents/Developer")
+        xcode = _toolchain(tmp_path / "Xcode.app/Contents/Developer", platform_plugin=True)
+        chosen, warning = steps.choose_developer_dir({}, clt, xcodes=[old, xcode])
+        assert chosen == str(xcode)
+        assert "libSwiftUIMacros" in warning and f"DEVELOPER_DIR={clt}" in warning
+
+    def test_warns_when_no_xcode_has_the_plugin(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt")
+        old = _toolchain(tmp_path / "Xcode.app/Contents/Developer")
+        chosen, warning = steps.choose_developer_dir({}, clt, xcodes=[old])
+        assert chosen == str(clt)
+        assert "Install Xcode" in warning
+
+    def test_explicit_developer_dir_wins(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt")
+        xcode = _toolchain(tmp_path / "Xcode.app/Contents/Developer", platform_plugin=True)
+        env = {"DEVELOPER_DIR": str(clt)}
+        assert steps.choose_developer_dir(env, clt, xcodes=[xcode]) == (str(clt), None)
+
+    def test_explicit_sdkroot_keeps_the_clt(self, tmp_path):
+        clt = _toolchain(tmp_path / "clt")
+        xcode = _toolchain(tmp_path / "Xcode.app/Contents/Developer", platform_plugin=True)
+        env = {"SDKROOT": str(clt / "SDKs/MacOSX26.5.sdk")}
+        assert steps.choose_developer_dir(env, clt, xcodes=[xcode]) == (str(clt), None)
+
+    def test_no_clt_leaves_it_to_path(self, tmp_path):
+        assert steps.choose_developer_dir({}, tmp_path / "missing", xcodes=[]) == (None, None)
+
+
 def test_compile_builds_one_slice_per_arch(tmp_path, monkeypatch):
     config = load_config(_repo(tmp_path, macapp=BASE))
     bin_dir = tmp_path / "out"
