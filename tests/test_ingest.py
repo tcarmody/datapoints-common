@@ -65,3 +65,15 @@ def test_response_models():
     one = IngestItemResponse(id="i1", url="composer://item/i1", already_existed=False)
     batch = IngestBatchResponse(items=[one], created=1, skipped=0)
     assert IngestBatchResponse.model_validate(batch.model_dump()) == batch
+
+
+def test_briefs_are_optional_and_kept():
+    item = IngestItem.model_validate(load_fixtures()["datapoints_full"])
+    assert [(b.length, b.tone) for b in item.briefs] == [("short", "neutral"), ("sentence", "analytical")]
+    assert IngestItem.model_validate(load_fixtures()["datapoints_minimal"]).briefs == []
+
+
+def test_a_brief_with_a_length_or_tone_added_later_is_still_accepted():
+    payload = {**load_fixtures()["manual_title_only"],
+               "briefs": [{"length": "headline", "tone": "wry", "content": "x"}]}
+    assert IngestItem.model_validate(payload).briefs[0].tone == "wry"

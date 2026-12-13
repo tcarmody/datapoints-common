@@ -151,6 +151,9 @@ DataPoints builds an `IngestItem`; Composer's routes take `IngestItem` as the
 request model. `load_fixtures()` returns example payloads that each app's
 tests run through its own side, and `load_schema()` the committed JSON Schema.
 
+Optional fields added within v1, newest last: `briefs` (0.4.0), the newsletter
+briefs DataPoints has for the article, each a `length`, `tone`, and `content`.
+
 ### Changing the contract
 
 The two services deploy separately, so for a while one runs the old version
