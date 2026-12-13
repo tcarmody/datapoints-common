@@ -21,6 +21,8 @@ from .models import (
     IngestItemResponse,
     IngestItemResponseV1,
     IngestItemV1,
+    Brief,
+    BriefV1,
     RelatedLink,
     RelatedLinkV1,
 )
@@ -37,6 +39,8 @@ __all__ = [
     "IngestItemResponse",
     "IngestItemResponseV1",
     "IngestItemV1",
+    "Brief",
+    "BriefV1",
     "RelatedLink",
     "RelatedLinkV1",
     "generate_schema",

@@ -24,5 +24,17 @@
     "reading_time_minutes": 8,
     "featured_image": "https://example.com/img/wal.png",
     "feed_name": "Example Engineering Blog"
-  }
+  },
+  "briefs": [
+    {
+      "length": "short",
+      "tone": "neutral",
+      "content": "SQLite's write-ahead log lets reads run during a write; benchmarks show a fourfold gain on mixed workloads."
+    },
+    {
+      "length": "sentence",
+      "tone": "analytical",
+      "content": "WAL trades a second file for concurrency, and for mixed workloads that trade pays."
+    }
+  ]
 }

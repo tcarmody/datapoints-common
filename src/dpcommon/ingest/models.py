@@ -27,6 +27,15 @@ class RelatedLinkV1(_Contract):
     score: float | None = None
 
 
+class BriefV1(_Contract):
+    """A newsletter brief DataPoints wrote for the article. Plain strings rather than
+    enums, so a length or tone added later doesn't make an older receiver reject the item."""
+
+    length: str = Field(..., description="'sentence', 'short', or 'paragraph'")
+    tone: str = Field(..., description="'neutral', 'opinionated', or 'analytical'")
+    content: str
+
+
 class IngestItemV1(_Contract):
     """An article promoted from a source (DataPoints, or manual) into Composer."""
 
@@ -47,6 +56,9 @@ class IngestItemV1(_Contract):
     keywords: list[str] = Field(default_factory=list)
     related_links: list[RelatedLinkV1] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
+    # Added in dpcommon 0.4.0, within v1: the newsletter briefs the source has for the
+    # article, any lengths and tones. Composer uses one when compiling a collection.
+    briefs: list[BriefV1] = Field(default_factory=list)
 
 
 class IngestItemResponseV1(_Contract):
@@ -66,3 +78,4 @@ IngestItem = IngestItemV1
 IngestItemResponse = IngestItemResponseV1
 IngestBatchResponse = IngestBatchResponseV1
 RelatedLink = RelatedLinkV1
+Brief = BriefV1

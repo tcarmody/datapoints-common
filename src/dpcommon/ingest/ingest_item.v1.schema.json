@@ -1,5 +1,31 @@
 {
   "$defs": {
+    "BriefV1": {
+      "description": "A newsletter brief DataPoints wrote for the article. Plain strings rather than\nenums, so a length or tone added later doesn't make an older receiver reject the item.",
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "length": {
+          "description": "'sentence', 'short', or 'paragraph'",
+          "title": "Length",
+          "type": "string"
+        },
+        "tone": {
+          "description": "'neutral', 'opinionated', or 'analytical'",
+          "title": "Tone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "length",
+        "tone",
+        "content"
+      ],
+      "title": "BriefV1",
+      "type": "object"
+    },
     "RelatedLinkV1": {
       "properties": {
         "score": {
@@ -51,6 +77,13 @@
       ],
       "default": null,
       "title": "Author"
+    },
+    "briefs": {
+      "items": {
+        "$ref": "#/$defs/BriefV1"
+      },
+      "title": "Briefs",
+      "type": "array"
     },
     "content": {
       "anyOf": [
