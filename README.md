@@ -115,6 +115,10 @@ with a Developer ID identity, then Apple Development, then ad-hoc.
 
 ## Releasing
 
+CI (`.github/workflows/test.yml`) runs these tests and then each app's backend tests against
+the pull request's dpcommon, so wait for it to pass before tagging. Composer's job needs the
+`STYLE_REPO_TOKEN` secret for its private style submodule, and is skipped without it.
+
 ```bash
 uv run pytest
 # bump version in pyproject.toml and src/dpcommon/__init__.py
