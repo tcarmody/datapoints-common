@@ -1,0 +1,117 @@
+# Runs dpcommon's tests on every push and pull request, then runs each app's backend tests
+# against this checkout of dpcommon, so a change that would break DataPoints or Composer fails
+# here, before it is tagged.
+#
+# The downstream jobs check out each app's main branch, install its locked dependencies, and
+# replace the tagged dpcommon with this checkout.
+#
+# Optional, in the repository's Actions settings:
+#   secret   STYLE_REPO_TOKEN  read-only Contents access to tcarmody/style. Composer's tests
+#                              need its private vendor/style submodule; without the secret the
+#                              Composer job is skipped with a notice, and DataPoints still runs.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dpcommon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - run: uv sync --all-extras
+      - run: uv run pytest -q
+
+  datapoints:
+    needs: dpcommon
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out dpcommon
+        uses: actions/checkout@v7
+        with:
+          path: dpcommon
+          persist-credentials: false
+
+      - name: Check out DataPoints
+        uses: actions/checkout@v7
+        with:
+          repository: tcarmody/macreader
+          path: app
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install DataPoints with this dpcommon
+        working-directory: app
+        run: |
+          uv sync --frozen
+          uv pip install -e "../dpcommon[openai,google]"
+
+      - name: Run DataPoints' tests
+        working-directory: app
+        run: uv run --no-sync pytest backend/tests/ -q
+
+  composer:
+    needs: dpcommon
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_STYLE_TOKEN: ${{ secrets.STYLE_REPO_TOKEN != '' }}
+    steps:
+      - name: Skip without the style token
+        if: env.HAS_STYLE_TOKEN != 'true'
+        run: echo "::notice::STYLE_REPO_TOKEN isn't set, so Composer's tests were skipped."
+
+      - name: Check out dpcommon
+        if: env.HAS_STYLE_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          path: dpcommon
+          persist-credentials: false
+
+      - name: Check out Composer with submodules
+        if: env.HAS_STYLE_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: tcarmody/composer
+          path: app
+          submodules: true
+          token: ${{ secrets.STYLE_REPO_TOKEN }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v7
+        if: env.HAS_STYLE_TOKEN == 'true'
+
+      - name: Install Composer with this dpcommon
+        if: env.HAS_STYLE_TOKEN == 'true'
+        working-directory: app
+        run: |
+          uv sync --frozen
+          uv pip install -e ../dpcommon
+
+      - name: Run Composer's tests
+        if: env.HAS_STYLE_TOKEN == 'true'
+        working-directory: app
+        run: uv run --no-sync pytest backend/tests/ -q
