@@ -93,6 +93,32 @@ data = local.complete_structured(system=..., user=..., schema=schema)
 - `OllamaProvider` needs only the standard library. It sets the context size on every call and
   refuses an answer when the model reports reading far less of the prompt than was sent.
 
+## `dpcommon.summarize`
+
+The article summary DataPoints and Composer both write: the prompts, the request, and the
+parser, so the two apps summarize in the same voice.
+
+```python
+from dpcommon.summarize import summarize, summarize_async
+
+result = summarize(provider, content, title=title, url=url)   # one request, STANDARD tier
+result.headline, result.summary, result.key_points, result.content_type
+```
+
+- **Prompts** live in `summarize/prompts.py`: `SYSTEM_PROMPT` (voice and standards),
+  `INSTRUCTION_PROMPT` (the task and the JSON it returns), and `CRITIC_PROMPT` (DataPoints'
+  second pass on long articles and newsletters). Edit them there; each app picks up a change
+  when it bumps dpcommon.
+- **On Anthropic** the system prompt and the instructions are separate cache breakpoints, so
+  after the first call only the article is billed in full. Other providers get both prompts and
+  JSON mode where they support it.
+- **`parse_summary`** reads the JSON reply (a code fence around it is fine), then the older
+  "Headline: / Summary:" prose, then falls back to the first sentence; `from_json` says which,
+  so a caller can refuse a reply that wasn't JSON.
+- Content is sent as given, cut at 30,000 characters: strip HTML first.
+- DataPoints adds its critic pass, cache, and model choice on top with `request_summary` and
+  `parse_summary`.
+
 ## `dpcommon.fetch`
 
 The SSRF guard, for any URL a user or a feed supplies:
