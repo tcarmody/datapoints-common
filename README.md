@@ -1,15 +1,16 @@
 # dpcommon
 
-Code shared by [DataPoints](https://github.com/tcarmody/macreader) and
-[Composer](https://github.com/tcarmody/composer). The apps stay separate
+Code shared by [DataPoints](https://github.com/tcarmody/macreader),
+[Composer](https://github.com/tcarmody/composer), and the style tool (which Composer embeds). The apps stay separate
 products in separate repos; this package holds only the code they would
 otherwise each keep a copy of.
 
 | Module | What it is | Used by |
 |---|---|---|
-| `dpcommon.llm` | LLM provider layer: Anthropic (sync + async + streaming), OpenAI, Google | both |
-| `dpcommon.ingest` | The ingest contract: what DataPoints sends to Composer's `/v1/ingest/*` | both |
-| `dpcommon.macbuild` | `dpcommon-macapp`: build, sign and run a SwiftPM Mac app without Xcode | both |
+| `dpcommon.llm` | LLM provider layer: Anthropic (sync + async + streaming), OpenAI, Google, a local Ollama model; structured output | all three |
+| `dpcommon.ingest` | The ingest contract: what DataPoints sends to Composer's `/v1/ingest/*` | both apps |
+| `dpcommon.fetch` | The SSRF guard: refuse to fetch from private networks, redirects included | both apps |
+| `dpcommon.macbuild` | `dpcommon-macapp`: build, sign and run a SwiftPM Mac app without Xcode | both apps |
 
 Domain code (feeds, articles, drafts, schemas) stays in each app. If something
 here ends up used by only one app, move it back.
@@ -61,6 +62,62 @@ survives the fallback raises `RefusalError` (a `RuntimeError`).
 
 `OpenAIProvider` and `GoogleProvider` import lazily; install the `openai` /
 `google` extras to use them.
+
+### Structured output
+
+`complete_structured` returns one JSON object matching a schema, on Anthropic, Google and Ollama
+alike. It's the style tool's model layer, moved here so every app shares one request shape:
+
+```python
+from dpcommon.llm import AnthropicProvider, OllamaProvider, StructuredOutputError
+from dpcommon.llm.google import GoogleProvider
+
+claude = AnthropicProvider(api_key=key)
+data = claude.complete_structured(system=..., user=..., schema=schema, model="opus", effort="high")
+
+gemini = GoogleProvider(api_key=gkey, retries=4)
+data = gemini.complete_structured(system=..., user=..., schema=schema, model="carbon")
+
+local = OllamaProvider(model="qwen4:14b", num_ctx=32768)
+data = local.complete_structured(system=..., user=..., schema=schema)
+```
+
+- Every schema goes out cleaned (`clean_schema`: no length limits, closed objects, which Claude
+  requires), and list caps come back applied (`apply_caps`).
+- `effort` (Claude) asks the model to think at that effort, in place of the per-model rules that
+  turn thinking off; leave it out for cheap single-pass calls. `thinking` (Gemini) does the same.
+- `on_usage(model, tokens)` reports each call's tokens, cache reads included.
+- A bad answer (out of room, no text, not a JSON object) raises `StructuredOutputError`, with a
+  message written for the user. Ollama raises it for network failures too; for Claude and Gemini
+  those stay the SDK's own errors.
+- `OllamaProvider` needs only the standard library. It sets the context size on every call and
+  refuses an answer when the model reports reading far less of the prompt than was sent.
+
+## `dpcommon.fetch`
+
+The SSRF guard, for any URL a user or a feed supplies:
+
+```python
+from dpcommon.fetch import SSRFError, aiohttp_guard, httpx_guard, validate_url
+
+validate_url(url)  # a clear error up front, before anything is fetched
+
+async with aiohttp.ClientSession(**aiohttp_guard()) as session:  # call inside a coroutine
+    ...  # every connection and redirect is checked
+
+httpx.AsyncClient(event_hooks={"request": [httpx_guard]}, follow_redirects=True)
+```
+
+It blocks private, loopback, link-local, carrier-grade NAT, multicast and reserved addresses,
+IPv4 addresses carried inside IPv6 ones, and names like `localhost` and `*.internal`. Checking
+only the URL a caller passes in isn't enough, because a public URL can redirect to a private
+one: the client guards check every hop. The aiohttp guard checks addresses at connect time, so
+DNS rebinding can't slip between the check and the fetch; httpx has no resolver hook, so its
+guard resolves the name itself first.
+
+Article extraction (trafilatura and the fallbacks) stays in each app for now: Composer returns
+readable HTML and DataPoints feeds its site extractors, so one shared extractor would change
+what one of them stores.
 
 ## `dpcommon.ingest`
 
