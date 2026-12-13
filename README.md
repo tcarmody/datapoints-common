@@ -10,10 +10,15 @@ otherwise each keep a copy of.
 | `dpcommon.llm` | LLM provider layer: Anthropic (sync + async + streaming), OpenAI, Google, a local Ollama model; structured output | all three |
 | `dpcommon.ingest` | The ingest contract: what DataPoints sends to Composer's `/v1/ingest/*` | both apps |
 | `dpcommon.fetch` | The SSRF guard: refuse to fetch from private networks, redirects included | both apps |
+| `dpcommon.summarize` | The summary prompts, request, and parser | both apps |
 | `dpcommon.macbuild` | `dpcommon-macapp`: build, sign and run a SwiftPM Mac app without Xcode | both apps |
 
 Domain code (feeds, articles, drafts, schemas) stays in each app. If something
 here ends up used by only one app, move it back.
+
+Shared guidance lives here too: [docs/MACUX.md](docs/MACUX.md) is the Mac UI,
+UX, and accessibility guide both Mac apps follow. Each app keeps only its own
+decisions.
 
 ## Using it from an app
 
