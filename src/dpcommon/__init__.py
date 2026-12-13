@@ -1,3 +1,3 @@
-"""Code shared by DataPoints and Composer."""
+"""Code shared by DataPoints, Composer, and the style tool."""
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"

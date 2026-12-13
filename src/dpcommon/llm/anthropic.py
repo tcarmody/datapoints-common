@@ -4,7 +4,8 @@ Anthropic Claude provider.
 Every request goes through `prepare_request`, which applies the per-model
 request shape the current Claude models require (thinking, effort, server-side
 fallback). Sync methods serve DataPoints; the async ones (`*_async`,
-`create_message_async`, `stream_chat_async`) serve Composer.
+`create_message_async`, `stream_chat_async`) serve Composer; `complete_structured`
+serves the style tool.
 """
 
 from __future__ import annotations
@@ -17,6 +18,15 @@ from typing import Any
 import anthropic
 
 from .base import LLMProvider, LLMResponse, ModelTier, ProviderCapabilities
+from .structured import (
+    STRUCTURED_MAX_TOKENS,
+    StructuredOutputError,
+    UsageHook,
+    apply_caps,
+    clean_schema,
+    parse_object,
+    report_usage,
+)
 
 
 class RefusalError(RuntimeError):
@@ -54,6 +64,7 @@ class AnthropicProvider(LLMProvider):
         "haiku": "claude-haiku-5-5",
         "sonnet": "claude-sonnet-5-5",
         "opus": "claude-opus-5-5",
+        "fable": "claude-fable-5-2",
     }
 
     # Every caller makes single-pass structured requests, so thinking stays off
@@ -83,7 +94,8 @@ class AnthropicProvider(LLMProvider):
     # Models whose safety classifiers can decline a request and that support
     # server-side fallback: Anthropic retries some declines on the previous
     # model inside the same call. Haiku 5.5 can also decline but has no fallback.
-    SERVER_FALLBACK_MODELS = ("claude-sonnet-5-5", "claude-opus-5-5")
+    # Prefixes: "claude-opus-5" covers Opus 5 and 5.5, "claude-fable-5" Fable 5.1 and 5.2.
+    SERVER_FALLBACK_MODELS = ("claude-sonnet-5-5", "claude-opus-5", "claude-fable-5")
     SERVER_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
     def __init__(
@@ -137,6 +149,7 @@ class AnthropicProvider(LLMProvider):
         model: str | None = None,
         max_tokens: int = 1024,
         system: str | list[dict] | None = None,
+        effort: str | None = None,
         **params: Any,
     ) -> dict:
         """
@@ -145,6 +158,11 @@ class AnthropicProvider(LLMProvider):
         `params` passes through (e.g. `tools`, `stop_sequences`). Sampling
         parameters are never sent: API version 2026-10-21 rejects
         temperature / top_p / top_k on every model.
+
+        `effort` ("low" through "max") is for judgment work that should think:
+        it sets `output_config.effort` and leaves the model's thinking on, in
+        place of the per-model rules that turn thinking off or down. Without
+        it, those rules apply, as they always have.
         """
         for key in ("temperature", "top_p", "top_k"):
             params.pop(key, None)
@@ -157,19 +175,25 @@ class AnthropicProvider(LLMProvider):
         }
         if system:
             kwargs["system"] = system
-        self._apply_model_rules(kwargs)
+        self._apply_model_rules(kwargs, effort=effort)
         return kwargs
 
     @classmethod
-    def _apply_model_rules(cls, kwargs: dict) -> None:
+    def _apply_model_rules(cls, kwargs: dict, effort: str | None = None) -> None:
         model = kwargs["model"]
-        for prefix, thinking in cls.THINKING_CONFIG:
+        if effort:
+            # The caller wants the model to think, at this effort
+            kwargs["output_config"] = {**kwargs.get("output_config", {}), "effort": effort}
+        for prefix, thinking in (() if effort else cls.THINKING_CONFIG):
             if model.startswith(prefix):
                 if thinking is not None:
                     kwargs["thinking"] = dict(thinking)
                 else:
                     kwargs["max_tokens"] += cls.THINKING_HEADROOM_TOKENS
-                    kwargs["output_config"] = {"effort": cls.ALWAYS_THINKING_EFFORT}
+                    kwargs["output_config"] = {
+                        **kwargs.get("output_config", {}),
+                        "effort": cls.ALWAYS_THINKING_EFFORT,
+                    }
                 break
 
         if model.startswith(cls.SERVER_FALLBACK_MODELS):
@@ -299,6 +323,98 @@ class AnthropicProvider(LLMProvider):
             }],
         )
         return self._to_response(self.client.messages.create(**kwargs), kwargs["model"])
+
+    # ------------------------------------------------------------------
+    # Structured output (the style tool)
+    # ------------------------------------------------------------------
+
+    def prepare_structured(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict,
+        model: str | None = None,
+        effort: str | None = None,
+        max_tokens: int = STRUCTURED_MAX_TOKENS,
+    ) -> dict:
+        """Messages API kwargs for one structured call; kept separate so a test can
+        see exactly what goes out. The system prompt is cached: it's the part that
+        repeats from one call to the next."""
+        kwargs = self.prepare_request(
+            messages=[{"role": "user", "content": user}],
+            model=model,
+            max_tokens=max_tokens,
+            system=self._cached_system(system, True),
+            effort=effort,
+        )
+        kwargs["output_config"] = {
+            **kwargs.get("output_config", {}),
+            "format": {"type": "json_schema", "schema": clean_schema(schema)},
+        }
+        return kwargs
+
+    def _structured_result(self, response, model: str, schema: dict, on_usage: UsageHook | None) -> dict:
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            report_usage(on_usage, "claude:" + model, {
+                "input_tokens": getattr(usage, "input_tokens", 0) or 0,
+                "output_tokens": getattr(usage, "output_tokens", 0) or 0,
+                "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
+                "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
+            })
+        self.raise_for_refusal(response)
+        if response.stop_reason == "max_tokens":
+            raise StructuredOutputError("The model ran out of room before finishing its answer.")
+        text = next(
+            (b.text for b in response.content if getattr(b, "type", None) == "text"), None
+        )
+        if text is None:
+            raise StructuredOutputError("The model returned no answer.")
+        return apply_caps(parse_object(text, "Claude"), schema)
+
+    def complete_structured(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict,
+        model: str | None = None,
+        effort: str | None = None,
+        max_tokens: int = STRUCTURED_MAX_TOKENS,
+        on_usage: UsageHook | None = None,
+    ) -> dict:
+        """
+        One JSON object matching `schema`, via structured output.
+
+        Raises RefusalError on a refusal that survives the server-side fallback,
+        StructuredOutputError when no usable object comes back, and the SDK's
+        own errors for API and network failures.
+        """
+        kwargs = self.prepare_structured(
+            system=system, user=user, schema=schema, model=model, effort=effort, max_tokens=max_tokens
+        )
+        response = self.client.messages.create(**kwargs)
+        return self._structured_result(response, kwargs["model"], schema, on_usage)
+
+    async def complete_structured_async(
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: dict,
+        model: str | None = None,
+        effort: str | None = None,
+        max_tokens: int = STRUCTURED_MAX_TOKENS,
+        on_usage: UsageHook | None = None,
+        timeout: float | None = None,
+    ) -> dict:
+        """`complete_structured`, on the async client."""
+        kwargs = self.prepare_structured(
+            system=system, user=user, schema=schema, model=model, effort=effort, max_tokens=max_tokens
+        )
+        response = await self._async(timeout).messages.create(**kwargs)
+        return self._structured_result(response, kwargs["model"], schema, on_usage)
 
     # ------------------------------------------------------------------
     # Async API (Composer)
