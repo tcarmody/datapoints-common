@@ -18,7 +18,10 @@ here ends up used by only one app, move it back.
 
 Shared guidance lives here too: [docs/MACUX.md](docs/MACUX.md) is the Mac UI,
 UX, and accessibility guide both Mac apps follow. Each app keeps only its own
-decisions.
+decisions. [docs/UI-LANGUAGE.md](docs/UI-LANGUAGE.md) is the shared UI language
+the two apps are converging on, with clickable mockups in
+[docs/ui-language-mockups.html](docs/ui-language-mockups.html);
+[docs/BLUESKY.md](docs/BLUESKY.md) is the longer-term redesign.
 
 ## Using it from an app
 
