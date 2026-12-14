@@ -20,7 +20,7 @@ longer-term redesign is in [BLUESKY.md](BLUESKY.md).
 | Status | Bottom status bar; server status in sidebar footer | Health badge in toolbar; stale banner on `StatusTone` |
 | AI words | Summarize, Find Related, Chat | Summarize, Assist, Ask |
 | Text size | Reader size in Settings, separate Reader Mode size | Per-pane, ⌘= ⌘− ⌘0 |
-| Themes | 7 palettes, reader surface only | Same 7 palettes, reading, list and chrome |
+| Themes | 7 palettes, reader surface only | Same 7 palettes, reading and list, and the whole app's light/dark appearance and accent |
 | Tokens | Ad-hoc padding | `Spacing` scale and `StatusTone` |
 
 ## Principles
@@ -39,7 +39,19 @@ longer-term redesign is in [BLUESKY.md](BLUESKY.md).
    `StatusTone`.
 6. **One vocabulary.** Summarize (makes a summary), Assist (rewrites
    selected text), Ask (every conversation), Related, Send to Composer.
-   `sparkles` marks AI-made content in both apps.
+   There is no AI mark: no `sparkles`, no wand. Each feature has the
+   SF Symbol for what it does, and the web apps use the nearest match:
+
+   | Feature | SF Symbol |
+   |---|---|
+   | Summarize, summaries | `text.line.3.summary` (macOS 26 and later; `list.bullet.rectangle` before that) |
+   | Fact-check | `checkmark.seal` |
+   | Ask | `bubble.left.and.text.bubble.right` |
+   | Related | `link` |
+   | Style check | `textformat.abc` |
+
+   Where a surface must say that text came from a model, it says so in
+   words with a quiet "Generated" badge, not a glyph.
 7. **Tokens come from one place.** `Spacing`, `StatusTone`, `AppTheme`
    and `ListDensity` are defined once; both apps use the same values.
 
@@ -53,7 +65,10 @@ longer-term redesign is in [BLUESKY.md](BLUESKY.md).
 - D4. Offline and reconnecting banners use `StatusTone.caution`.
 - D5. Quieter sidebar: monochrome glyphs, one badge style for counts;
   color only for state (unread).
-- D6. Article themes reach the list and chrome, as in Composer.
+- D6. Article themes reach the article list and the bars around the
+  reader, as in Composer. They never change window chrome: the title bar,
+  toolbar, sidebar and Settings keep the system appearance and the user's
+  accent colour, in both apps.
 - D7. Ad-hoc paddings move to the `Spacing` scale.
 
 ### Composer

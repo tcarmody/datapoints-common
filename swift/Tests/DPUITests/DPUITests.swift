@@ -1,4 +1,5 @@
 import XCTest
+import AppKit
 @testable import DPUI
 
 final class DPUITests: XCTestCase {
@@ -47,5 +48,37 @@ final class FontScaleStepsTests: XCTestCase {
     func testSplitLayoutKeyCarriesThePaneCount() {
         XCTAssertNotEqual(SplitLayout.defaultsKey(name: "main", paneCount: 2),
                           SplitLayout.defaultsKey(name: "main", paneCount: 3))
+    }
+}
+
+final class BundledFontTests: XCTestCase {
+    func testFontsAreFoundAndRegister() {
+        XCTAssertNotNil(BundledFont.fontsDirectory, "DPUI's Fonts folder wasn't found")
+        XCTAssertTrue(BundledFont.registerAll())
+        XCTAssertTrue(BundledFont.registerAll(), "a second call must still succeed")
+        for font in BundledFont.allCases {
+            XCTAssertNotNil(NSFont(name: font.family, size: 14) ?? NSFont(descriptor: NSFontDescriptor(fontAttributes: [.family: font.family]), size: 14),
+                            "\(font.family) isn't usable after registering")
+        }
+        let garamond = NSFontManager.shared.font(withFamily: "EB Garamond", traits: [], weight: 5, size: 14)
+        XCTAssertEqual(garamond?.familyName, "EB Garamond")
+        let courierBold = NSFontManager.shared.font(withFamily: "Courier Prime", traits: .boldFontMask, weight: 9, size: 14)
+        XCTAssertEqual(courierBold?.familyName, "Courier Prime")
+        XCTAssertTrue(courierBold.map { NSFontManager.shared.traits(of: $0).contains(.boldFontMask) } ?? false)
+    }
+
+    func testFontFaceCSSOnlyForTheFacesNamed() {
+        XCTAssertEqual(BundledFont.fontFaceCSS(for: "Avenir, sans-serif"), "")
+        let css = BundledFont.fontFaceCSS(for: BundledFont.courierPrime.cssFontFamily)
+        XCTAssertEqual(css.components(separatedBy: "@font-face").count - 1, 4)
+        XCTAssertTrue(css.contains("font-family: 'Courier Prime'"))
+        XCTAssertFalse(css.contains("EB Garamond"))
+        XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.ebGaramond.cssFontFamily).contains("font-weight: 400 800"))
+    }
+
+    func testNamedMatchesFamilyOrCSSList() {
+        XCTAssertEqual(BundledFont.named("EB Garamond"), .ebGaramond)
+        XCTAssertEqual(BundledFont.named(BundledFont.courierPrime.cssFontFamily), .courierPrime)
+        XCTAssertNil(BundledFont.named("Avenir Next"))
     }
 }

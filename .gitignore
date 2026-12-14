@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 dist/
 build/
+
+# SwiftPM (swift test on the DPUI package)
+.build/
+.swiftpm/
