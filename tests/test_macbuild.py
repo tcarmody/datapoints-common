@@ -213,6 +213,9 @@ def test_compile_builds_one_slice_per_arch(tmp_path, monkeypatch):
             (tmp_path / "app/.build/slices/Demo").write_text("fat")
         return SimpleNamespace(stdout="")
 
+    (bin_dir / "dpc_DPUI.bundle/Fonts").mkdir(parents=True)
+    (bin_dir / "dpc_DPUI.bundle/Fonts/A.ttf").write_text("font")
+
     def fake_output(cmd, **kw):
         # Same directory for every arch, as with Swift 6.4's swift-build backend
         binary = bin_dir / "Demo"
@@ -232,3 +235,17 @@ def test_compile_builds_one_slice_per_arch(tmp_path, monkeypatch):
     assert (slices / "Demo-x86_64").read_text() == "slice for x86_64"
     assert merged == slices / "Demo"
     assert calls[-1][:3] == ["lipo", "-create", "-output"]
+    assert (slices / steps.RESOURCE_BUNDLES / "dpc_DPUI.bundle/Fonts/A.ttf").read_text() == "font"
+
+
+def test_assemble_copies_resource_bundles(tmp_path, monkeypatch):
+    config = load_config(_repo(tmp_path, macapp=BASE + 'plist_vars_file = "app/project.yml"\n'))
+    slices = tmp_path / "app/.build/slices"
+    (slices / steps.RESOURCE_BUNDLES / "dpc_DPUI.bundle/Fonts").mkdir(parents=True)
+    (slices / steps.RESOURCE_BUNDLES / "dpc_DPUI.bundle/Fonts/A.ttf").write_text("font")
+    binary = slices / "Demo"
+    binary.write_text("bin")
+    monkeypatch.setattr(steps, "_output", lambda cmd, **kw: "arm64")
+    app = steps.assemble_bundle(config, binary)
+    assert (app / "Contents/Resources/dpc_DPUI.bundle/Fonts/A.ttf").read_text() == "font"
+    assert (app / "Contents/MacOS/Demo").read_text() == "bin"

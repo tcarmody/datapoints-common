@@ -14,6 +14,9 @@ let package = Package(
         .target(
             name: "DPUI",
             path: "swift/Sources/DPUI",
+            // The bundled reading faces (BundledFont.swift), with their
+            // OFL licence files.
+            resources: [.copy("Fonts")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

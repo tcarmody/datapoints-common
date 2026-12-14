@@ -190,12 +190,18 @@ The UI tokens both Mac apps share (docs/UI-LANGUAGE.md, S1): `Spacing`,
 the per-pane text scale (`FontScaleSteps`, `\.paneFontScale`,
 `Font.TextStyle.macPointSize`), and `rememberSplitLayout(_:)`, which saves the
 pane widths of the split view a pane sits in when you drag a divider and puts
-them back at launch. It is a SwiftPM package at the repo root
+them back at launch. It also bundles two reading faces macOS doesn't ship,
+EB Garamond and Courier Prime (SIL Open Font License, licences beside them in
+`swift/Sources/DPUI/Fonts`): call `BundledFont.registerAll()` once at launch,
+then use them by family name; a WKWebView, which can't see fonts registered in
+the app, gets them from `BundledFont.fontFaceCSS(for:)`. `dpcommon-macapp`
+copies SwiftPM resource bundles such as DPUI's into `Contents/Resources`. It
+is a SwiftPM package at the repo root
 (`Package.swift`, sources in `swift/`); the Python package ignores it. Each app
 adds it to its `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/tcarmody/datapoints-common", from: "0.6.0"),
+.package(url: "https://github.com/tcarmody/datapoints-common", from: "0.7.0"),
 // target dependency:
 .product(name: "DPUI", package: "datapoints-common"),
 ```
