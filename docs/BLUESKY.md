@@ -1,63 +1,120 @@
-# Blue sky: one desk, two modes
+# Blue sky: reading beside writing
 
-A longer-term redesign for DataPoints and Composer. Not scheduled: the
-small changes in [UI-LANGUAGE.md](UI-LANGUAGE.md) come first and move both
-apps toward it. See the "Blue sky" tab of
-[ui-language-mockups.html](ui-language-mockups.html), which has a Read /
-Write mode switch and a theme switch.
+A longer-term direction for DataPoints and Composer. Not scheduled: the
+small changes in [UI-LANGUAGE.md](UI-LANGUAGE.md) come first. This file
+replaces the four-pane "one desk, two modes" plan, kept as
+[BLUESKY_OLD.md](BLUESKY_OLD.md). The "Blue sky" tab of
+[ui-language-mockups.html](ui-language-mockups.html) still shows the old
+plan; nothing has been drawn for this one yet.
+
+## The problem
+
+An article is read in DataPoints, sent to Composer, and quoted there. The
+handoff is the friction: the quote loses its place in the article, and the
+reader and the draft are never on screen together. Everything below serves
+that, or stays out of its way.
 
 ## The idea
 
-Both apps become the same four-pane shell, always in this order, left to
-right:
+Stock Mac chrome, and character in three places only:
 
-**Sources › Stream › Reader › Draft**
+1. **The type.** SF for all chrome. One reading face, chosen by the user,
+   for article and draft bodies, set at 60 to 70 characters a line.
+2. **The publishers' own marks.** Favicons on feeds, list rows, story
+   sources and citations. The colour in the window comes from the content.
+3. **One signature interaction.** A quote travels from an article into a
+   draft and keeps its citation.
 
-- **DataPoints opens it in Read mode**: Sources, Stream and Reader are
-  wide; Draft is folded.
-- **Composer opens it in Write mode**: Sources is folded; Stream shows the
-  clips for the current collection; Reader is narrow; Draft is wide.
-- The mode only decides which panes are wide. Toolbar, panes, rows,
-  headers and tokens are identical.
+The two apps stay two apps. They share tokens and components through
+`DPUI`, not a shell. Nothing here should look like a generic AI app; the
+test for any new surface is whether Mail, Notes, Xcode or NetNewsWire
+already has it.
 
 ## Elements
 
-- **Spines.** A pane you aren't using folds to a 44pt labelled strip with
-  its count (for example "Draft · Agents week · 412 words") instead of
-  disappearing. Click to unfold. The left-to-right order never changes.
-- **Flow breadcrumb.** The toolbar shows Sources › Stream › Read › Write,
-  with the panes in use emphasized.
-- **One command bar.** ⌘K searches, or asks about whatever is open. It
-  replaces DataPoints' Chat tab and Composer's Ask mode as entry points.
-- **Stories first.** The stream leads with story groups (`story_groups`
-  already exists in the backend), each a card listing its sources, then
-  single articles.
-- **Margin, not tabs.** In Read mode the reader shows Summary and Related
-  in a right margin beside the text instead of behind segmented tabs.
-- **Quotes carry their source.** Select text in the reader, choose Quote
-  to draft (or Note, or Ask). The quote lands in the draft with a citation
-  chip that links back to the article.
+- **Quote to Draft.** Select text in the reader, then drag it onto the
+  draft, or choose Article > Quote to Draft (a chord, and the same item in
+  the context menu). It lands as a blockquote with a citation that links
+  back to the article and shows the publisher's favicon. Note and Ask on a
+  selection are menu and context-menu items too. No floating selection
+  toolbar.
+- **The draft is a document.** It opens in its own window
+  (`WindowGroup(for:)`, so reopening a draft surfaces its window), which
+  macOS can tile beside the reader. A trailing Draft pane is the in-window
+  option. Either one hides completely when closed.
+- **Layout presets, not modes.** View > Reading Layout, Quoting Layout,
+  Writing Layout. Quoting puts Reader and Draft at equal width. Chords are
+  ⌥⌘1, ⌥⌘2, ⌥⌘3, because DataPoints already uses ⌘1 to ⌘3. Every pane also
+  keeps its own toggle in the toolbar's `.navigation` group and the View
+  menu, and its visibility is remembered per window (`@SceneStorage`).
+- **Focus.** The active pane is always visible, and Tab moves between
+  panes. The vim-style keys drive the pane that has focus.
+- **An inspector for Summary, Related and Ask.** `.inspector` on the
+  trailing edge, toggled with `sidebar.right` and a chord. It replaces
+  neither the summary's full-width reading view nor per-article Ask
+  history; it is a second place to see them beside the text. Narrow
+  windows simply don't show it.
+- **Story groups as threads.** One row with a source count and a
+  disclosure chevron, as Mail shows a conversation. The row shows the lead
+  article's real headline, not the generated `label`. Grouping is a View
+  option and is off by default; the list stays chronological.
+- **A toolbar of verbs.** Refresh, Next Unread, Summarize, Quote or Send,
+  Share, and trailing `.searchable`. The window title is the feed or draft
+  name; the subtitle is status. Backend health stays in the sidebar footer.
+- **Search and Ask stay separate.** ⌘F searches through `.searchable`.
+  Ask has its own field. ⌘K adds a link in the draft. Quick Open keeps its
+  chord. There is no command bar; Help-menu search already finds every
+  menu command.
 - **Draft status bar.** Words, sources, saved state, and Style / Facts
-  verdicts on `StatusTone`.
-- **Themes everywhere.** All seven palettes (Auto, Manuscript, Noir,
-  Ember, Forest, Ocean, Midnight) apply to every pane.
+  verdicts on `StatusTone`, each with a symbol and text.
+- **Themes on the page.** The seven palettes apply to the article and the
+  draft. Sidebar, toolbar and lists stay system and follow the user's
+  accent colour, which also keeps both apps ready for Liquid Glass when
+  their targets reach macOS 26.
+- **No AI badge.** Machine-made content is labelled by what it is
+  (Summary, Related). Where provenance matters it is said in words in the
+  meta line, such as the model name.
+- **Dense by default.** Compact rows with favicon, unread mark and date
+  aligned in columns. Rows, never cards.
+
+## What this plan drops
+
+From [BLUESKY_OLD.md](BLUESKY_OLD.md): spines, the flow breadcrumb, the ⌘K
+search-or-ask bar, margin cards, story cards, Read and Write modes, themes
+on chrome, and the shared four-pane shell. Each broke a rule in
+[MACUX.md](MACUX.md) or a principle in UI-LANGUAGE.md, or made the apps
+look like every other AI tool.
+
+## Follow-ups in UI-LANGUAGE.md
+
+Two things already agreed there pull the other way and need a decision:
+
+- Principle 6 makes `sparkles` the mark for AI-made content.
+- D6 took themes to the list and chrome in DataPoints, as Composer has.
 
 ## Open questions
 
-- Two binaries on a shared shell, or one app with two front doors?
-  The shell can be built as a shared Swift package first and the question
-  answered later.
-- Where does Composer's Collections management live when Sources is
-  folded in Write mode?
-- Spines and the 10-item `@CommandsBuilder` cap: each spine needs a menu
-  bar command (View > Show Draft, etc.), per MACUX.md.
+- Does the Draft surface in DataPoints edit Composer's draft through its
+  API, or only append quotes to it? Appending is far smaller.
+- Which draft does a quote go to when several are open? Probably the
+  frontmost draft window, else the last one used.
+- Where do the web apps stand? Drag between windows doesn't carry over;
+  the menu command and the citation format do.
+- Chords for Quote to Draft and the inspector, checked against each app's
+  shortcut table.
+- Which reading faces to offer, and whether the two apps share the choice.
 
 ## Path from the small changes
 
-1. Composer gets a sidebar and the shared row/header (UI-LANGUAGE.md C1–C3).
-   After that both apps have the same Sources and Stream panes.
-2. DataPoints gets a Draft panel on the right that talks to Composer's
-   API (quote to draft). That is the first cross-app pane.
-3. Shared shell package in datapoints-common: the four panes, spines,
-   toolbar and tokens. Each app adopts it behind a setting.
-4. Read / Write modes and the ⌘K bar.
+1. Quote to Draft as a menu command in DataPoints, appending a cited
+   blockquote to a Composer draft through its API. No new pane.
+2. Citations in Composer's draft: favicon, source, link back to the
+   article. Drag and drop of a selection onto a draft.
+3. The draft in its own window; then the trailing Draft pane and the three
+   layout presets.
+4. The inspector for Summary, Related and Ask.
+5. Story groups as threads, behind the View option.
+6. Toolbar verbs, favicons and the density pass, in both apps.
+
+Every step ships on its own and follows the pre-flight checklist in
+MACUX.md: menu bar item, chord, VoiceOver label, Tab order.
