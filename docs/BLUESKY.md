@@ -163,8 +163,9 @@ on its own, like the steps above.
     handler parses the citation line (`QuotePrefill.isCitedQuote`) and
     calls the same `addSource` path, matching on URL so a second quote
     from one article doesn't add it twice.
-12. **Story groups past 48 hours.** The backend detects groups for
-    `since` up to a week; DataPoints asks for the window the list shows
+12. **Story groups past 48 hours.** The backend already takes any
+    `since`, but a longer window means more detection work, so measure
+    its cost on a week first. Then DataPoints asks for the window the list shows
     (Today, 7 days) instead of the default, and caches the result per
     window. Older articles stay ungrouped.
 13. **The web apps.** The plan's look carries over without the Mac-only
