@@ -1,8 +1,9 @@
 # Blue sky (superseded): one desk, two modes
 
 > Superseded by [BLUESKY.md](BLUESKY.md) on 14 December 2026. Kept for its
-> reasoning and because the "Blue sky" tab of the mockups still shows it.
-> Don't build from this file.
+> reasoning. The "Blue sky" tab of the mockups now shows the new plan; the
+> mockup this file describes is in the git history of
+> `ui-language-mockups.html`. Don't build from this file.
 
 A longer-term redesign for DataPoints and Composer. Not scheduled: the
 small changes in [UI-LANGUAGE.md](UI-LANGUAGE.md) come first and move both

@@ -4,8 +4,7 @@ A longer-term direction for DataPoints and Composer. Not scheduled: the
 small changes in [UI-LANGUAGE.md](UI-LANGUAGE.md) come first. This file
 replaces the four-pane "one desk, two modes" plan, kept as
 [BLUESKY_OLD.md](BLUESKY_OLD.md). The "Blue sky" tab of
-[ui-language-mockups.html](ui-language-mockups.html) still shows the old
-plan; nothing has been drawn for this one yet.
+[ui-language-mockups.html](ui-language-mockups.html) shows this plan.
 
 ## The problem
 
@@ -67,13 +66,14 @@ already has it.
   menu command.
 - **Draft status bar.** Words, sources, saved state, and Style / Facts
   verdicts on `StatusTone`, each with a symbol and text.
-- **Themes on the page.** The seven palettes apply to the article and the
-  draft. Sidebar, toolbar and lists stay system and follow the user's
-  accent colour, which also keeps both apps ready for Liquid Glass when
-  their targets reach macOS 26.
-- **No AI badge.** Machine-made content is labelled by what it is
-  (Summary, Related). Where provenance matters it is said in words in the
-  meta line, such as the model name.
+- **Themes on the page and the list.** The seven palettes apply to the
+  article, the draft and the article list. Window chrome (title bar,
+  toolbar, sidebar, Settings) stays system and follows the user's accent
+  colour, which also keeps both apps ready for Liquid Glass when their
+  targets reach macOS 26.
+- **No AI badge.** Each feature has the SF Symbol for what it does
+  (the table is in UI-LANGUAGE.md, principle 6). Where a surface must say
+  that text came from a model, it uses a quiet "Generated" text badge.
 - **Dense by default.** Compact rows with favicon, unread mark and date
   aligned in columns. Rows, never cards.
 
@@ -81,16 +81,9 @@ already has it.
 
 From [BLUESKY_OLD.md](BLUESKY_OLD.md): spines, the flow breadcrumb, the ⌘K
 search-or-ask bar, margin cards, story cards, Read and Write modes, themes
-on chrome, and the shared four-pane shell. Each broke a rule in
+on window chrome, the sparkle as an AI mark, and the shared four-pane shell. Each broke a rule in
 [MACUX.md](MACUX.md) or a principle in UI-LANGUAGE.md, or made the apps
 look like every other AI tool.
-
-## Follow-ups in UI-LANGUAGE.md
-
-Two things already agreed there pull the other way and need a decision:
-
-- Principle 6 makes `sparkles` the mark for AI-made content.
-- D6 took themes to the list and chrome in DataPoints, as Composer has.
 
 ## Open questions
 
