@@ -72,3 +72,6 @@ longer-term redesign is in [BLUESKY.md](BLUESKY.md).
 - S1. Lift `Spacing`, `StatusTone`, `AppTheme` and `ListDensity` into one
   shared Swift source (and a CSS token file for the web apps), so the two
   copies can't drift.
+  The Swift half is the `DPUI` package in this repo (`swift/Sources/DPUI`);
+  `AppTheme` became `ThemePalette`, which each app's theme type reads its
+  colors from. The CSS token file for the web apps is still to do.

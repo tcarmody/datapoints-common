@@ -183,6 +183,25 @@ and the other the new. Keep both directions working:
 `test_committed_schema_matches_models` fails until the schema is regenerated,
 so a contract change can't ship by accident.
 
+## `DPUI` (Swift)
+
+The UI tokens both Mac apps share (docs/UI-LANGUAGE.md, S1): `Spacing`,
+`StatusTone`, `ListDensity`, `ThemePalette` (the seven reading palettes) and
+the per-pane text scale (`FontScaleSteps`, `\.paneFontScale`,
+`Font.TextStyle.macPointSize`). It is a SwiftPM package at the repo root
+(`Package.swift`, sources in `swift/`); the Python package ignores it. Each app
+adds it to its `Package.swift`:
+
+```swift
+.package(url: "https://github.com/tcarmody/datapoints-common", from: "0.5.0"),
+// target dependency:
+.product(name: "DPUI", package: "datapoints-common"),
+```
+
+and `import DPUI` in each file that uses a token. Each app keeps its own theme
+type (reader CSS in DataPoints, surface roles in Composer) and takes the colors
+from `ThemePalette`. Test with `swift test` (needs a Mac).
+
 ## `dpcommon-macapp`
 
 ```bash
@@ -217,7 +236,8 @@ the pull request's dpcommon, so wait for it to pass before tagging. Composer's j
 uv run pytest
 # bump version in pyproject.toml and src/dpcommon/__init__.py
 git tag vX.Y.Z && git push origin main vX.Y.Z
-# in each app: update the tag in [tool.uv.sources], then `uv lock`
+# in each app: update the tag in [tool.uv.sources], then `uv lock`;
+# for a DPUI change, also bump the version in each app's Package.swift
 ```
 
 ## Development
