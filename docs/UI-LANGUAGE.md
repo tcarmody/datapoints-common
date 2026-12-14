@@ -44,7 +44,7 @@ longer-term redesign is in [BLUESKY.md](BLUESKY.md).
 
    | Feature | SF Symbol |
    |---|---|
-   | Summarize, summaries | `text.line.3.summary` |
+   | Summarize, summaries | `text.line.3.summary` (macOS 26 and later; `list.bullet.rectangle` before that) |
    | Fact-check | `checkmark.seal` |
    | Ask | `bubble.left.and.text.bubble.right` |
    | Related | `link` |
