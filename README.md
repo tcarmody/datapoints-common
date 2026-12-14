@@ -239,7 +239,8 @@ uv run pytest
 # bump version in pyproject.toml and src/dpcommon/__init__.py
 git tag vX.Y.Z && git push origin main vX.Y.Z
 # in each app: update the tag in [tool.uv.sources], then `uv lock`;
-# for a DPUI change, also bump the version in each app's Package.swift
+# for a DPUI change, also bump the version in each app's Package.swift, then
+# `swift package update` in its app folder and commit the new Package.resolved
 ```
 
 ## Development
