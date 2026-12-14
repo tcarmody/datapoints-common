@@ -8,7 +8,8 @@ assembled by hand:
         Info.plist      <- info_plist, $(KEY) placeholders expanded
         PkgInfo
         MacOS/<product> <- the SwiftPM binary (lipo-merged when universal)
-        Resources/      <- compiled asset catalog (actool) or AppIcon.icns (iconutil)
+        Resources/      <- compiled asset catalog (actool) or AppIcon.icns (iconutil),
+                           plus SwiftPM resource bundles (<package>_<target>.bundle)
 """
 
 from __future__ import annotations
@@ -199,6 +200,7 @@ def compile_binary(
         target = slice_dir / f"{config.product}-{arch}"
         shutil.copy2(built, target)
         slices.append(target)
+        _collect_resource_bundles(bin_dir, slice_dir)
 
     if len(slices) == 1:
         return slices[0]
@@ -211,6 +213,21 @@ def compile_binary(
 # ---------------------------------------------------------------------------
 # Bundle
 # ---------------------------------------------------------------------------
+
+
+RESOURCE_BUNDLES = "resource-bundles"
+
+
+def _collect_resource_bundles(bin_dir: Path, slice_dir: Path) -> None:
+    """
+    Keep the SwiftPM resource bundles (one per target with resources, such
+    as DPUI's fonts) beside the slices, for assemble_bundle to copy into
+    Contents/Resources. They hold no code, so one architecture's copy does.
+    """
+    out = slice_dir / RESOURCE_BUNDLES
+    for bundle in sorted(bin_dir.glob("*.bundle")):
+        if bundle.is_dir() and not (out / bundle.name).exists():
+            shutil.copytree(bundle, out / bundle.name, symlinks=True)
 
 
 def _plist_vars(config: MacAppConfig, keys: set[str]) -> dict[str, str]:
@@ -305,6 +322,9 @@ def assemble_bundle(config: MacAppConfig, binary: Path) -> Path:
     (contents / "MacOS").mkdir(parents=True)
     resources.mkdir()
     shutil.copy2(binary, contents / "MacOS" / config.product)
+    for bundle in sorted((binary.parent / RESOURCE_BUNDLES).glob("*.bundle")):
+        log(f"Copying resources {bundle.name}")
+        shutil.copytree(bundle, resources / bundle.name, symlinks=True)
     (contents / "PkgInfo").write_text("APPL????")
 
     info = render_info_plist(config)

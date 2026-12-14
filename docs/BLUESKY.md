@@ -89,8 +89,8 @@ look like every other AI tool.
 
 - Should Composer's cloud copy accept quote appends to a draft, so the
   web apps can Quote to Draft (item 13)?
-- Which reading faces to offer (item 14 proposes three), and whether the
-  two apps share the choice.
+- Whether to trim each app's typeface list down to the three reading
+  faces (item 14).
 
 ## Path from the small changes
 
@@ -175,9 +175,12 @@ on its own, like the steps above.
     API, which needs the cloud copy to accept quote appends to a draft
     (today it refuses all draft writes), so that part waits on a decision
     about cloud drafts.
-14. **Reading faces.** Offer three faces for article and draft bodies
-    (New York, Charter, Iowan Old Style), set at 60 to 70 characters a
-    line, as a shared `DPUI.ReadingFace`. Each app keeps its own choice.
+14. **Reading faces.** Tim chose Avenir, EB Garamond and Courier Prime
+    (Dec 14). Avenir ships with macOS; the other two are free (OFL) and
+    ship inside `DPUI` as `BundledFont`, so both apps offer the same
+    files. They join each app's existing typeface list rather than
+    replacing it, and each app keeps its own choice. Not yet: setting
+    bodies at 60 to 70 characters a line.
 
 Not planned: an inline favicon inside the draft text (the body is
 Markdown and has nowhere to keep an image that isn't content; the

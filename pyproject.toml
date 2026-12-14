@@ -1,6 +1,6 @@
 [project]
 name = "dpcommon"
-version = "0.6.0"
+version = "0.7.0"
 description = "Code shared by DataPoints, Composer, and the style tool: the LLM provider layer, the ingest contract, the SSRF guard, and the Mac app build."
 readme = "README.md"
 license = "MIT"
