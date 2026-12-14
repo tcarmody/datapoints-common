@@ -106,7 +106,11 @@ look like every other AI tool.
    the Mac, and its cloud copy, the one DataPoints' backend can reach,
    refuses draft writes. DataPoints only appends; it does not edit drafts.
 2. Citations in Composer's draft: favicon, source, link back to the
-   article. Drag and drop of a selection onto a draft.
+   article. Drag and drop of a selection onto a draft. **Built**, with
+   two limits. The favicon is in the draft's Sources list, not inline in
+   the text: the draft body is Markdown and has nowhere to keep an image
+   that isn't content. A dragged quote is cited in the text but not added
+   to Sources; the menu command adds it.
 3. The draft in its own window; then the trailing Draft pane and the three
    layout presets.
 4. The inspector for Summary, Related and Ask.
