@@ -87,9 +87,6 @@ look like every other AI tool.
 
 ## Open questions
 
-- Which draft does a quote go to once several draft windows can be open?
-  Today it is the draft in Composer's draft pane, else a new one. With
-  windows, probably the frontmost draft window, else the last one used.
 - Where do the web apps stand? Drag between windows doesn't carry over;
   the menu command and the citation format do.
 - Chords for Quote to Draft and the inspector, checked against each app's
@@ -112,10 +109,26 @@ look like every other AI tool.
    that isn't content. A dragged quote is cited in the text but not added
    to Sources; the menu command adds it.
 3. The draft in its own window; then the trailing Draft pane and the three
-   layout presets.
-4. The inspector for Summary, Related and Ask.
-5. Story groups as threads, behind the View option.
-6. Toolbar verbs, favicons and the density pass, in both apps.
+   layout presets. **Built.** Composer: File > New Draft Window (⇧⌘N) and
+   Open Draft in Window (⌥⌘O); a quote goes to the frontmost draft window,
+   else the draft pane. View > Reading, Quoting, Writing Layout (⌥⌘1 to
+   ⌥⌘3) in both apps. Limits: the presets show and hide panes but don't
+   set equal widths yet (that needs a `DPUI` release), DataPoints has no
+   draft pane of its own (Quoting and Writing ask Composer for its draft
+   window), and one draft can still be open in the Drafts tab and a window
+   at once.
+4. The inspector for Summary, Related and Ask. **Built** in DataPoints
+   (View > Show Inspector, ⌥⌘I, and a `sidebar.right` toolbar button).
+5. Story groups as threads, behind the View option. **Built** in
+   DataPoints (View > Group by Story, ⌃⌘G, off by default). Groups cover
+   the last 48 hours, which is what the backend detects.
+6. Toolbar verbs, favicons and the density pass, in both apps. **Built.**
+   DataPoints: Refresh and Next Unread on the list toolbar, Summarize and
+   Quote to Draft on the reader's; rows are unread mark, favicon, title
+   with a trailing date. Composer: the same row in the Library, favicons
+   on Ask citations, Share beside Summarize. Not done: the window title
+   as draft name with status as subtitle in Composer's main window, and
+   the web apps.
 
 Every step ships on its own and follows the pre-flight checklist in
 MACUX.md: menu bar item, chord, VoiceOver label, Tab order.
