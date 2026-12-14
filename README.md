@@ -188,12 +188,14 @@ so a contract change can't ship by accident.
 The UI tokens both Mac apps share (docs/UI-LANGUAGE.md, S1): `Spacing`,
 `StatusTone`, `ListDensity`, `ThemePalette` (the seven reading palettes) and
 the per-pane text scale (`FontScaleSteps`, `\.paneFontScale`,
-`Font.TextStyle.macPointSize`). It is a SwiftPM package at the repo root
+`Font.TextStyle.macPointSize`), and `rememberSplitLayout(_:)`, which saves the
+pane widths of the split view a pane sits in when you drag a divider and puts
+them back at launch. It is a SwiftPM package at the repo root
 (`Package.swift`, sources in `swift/`); the Python package ignores it. Each app
 adds it to its `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/tcarmody/datapoints-common", from: "0.5.0"),
+.package(url: "https://github.com/tcarmody/datapoints-common", from: "0.6.0"),
 // target dependency:
 .product(name: "DPUI", package: "datapoints-common"),
 ```

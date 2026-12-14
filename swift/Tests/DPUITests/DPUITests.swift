@@ -30,4 +30,22 @@ final class FontScaleStepsTests: XCTestCase {
         XCTAssertEqual(FontScaleSteps.clamp(1.12), 1.15)
         XCTAssertEqual(FontScaleSteps.clamp(.infinity), 1.0)
     }
+
+    func testSplitLayoutKeepsSidePanesAndGivesTheContentTheSlack() {
+        // Sidebar 240, content 600, panel 400, 1pt dividers, in a wider window.
+        let widths = SplitLayout.fitted([240, 600, 400], into: 1402, divider: 1)
+        XCTAssertEqual(widths, [240, 760, 400])
+        XCTAssertEqual(SplitLayout.dividerPositions(widths, divider: 1), [240, 1001])
+    }
+
+    func testSplitLayoutScalesWhenTheWindowIsTooNarrow() {
+        let widths = SplitLayout.fitted([300, 600, 300], into: 601, divider: 0.5)
+        XCTAssertEqual(widths.reduce(0, +), 600, accuracy: 2)
+        XCTAssertEqual(widths[0], widths[2], accuracy: 1)
+    }
+
+    func testSplitLayoutKeyCarriesThePaneCount() {
+        XCTAssertNotEqual(SplitLayout.defaultsKey(name: "main", paneCount: 2),
+                          SplitLayout.defaultsKey(name: "main", paneCount: 3))
+    }
 }
