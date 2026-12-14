@@ -87,11 +87,10 @@ look like every other AI tool.
 
 ## Open questions
 
-- Where do the web apps stand? Drag between windows doesn't carry over;
-  the menu command and the citation format do.
-- Chords for Quote to Draft and the inspector, checked against each app's
-  shortcut table.
-- Which reading faces to offer, and whether the two apps share the choice.
+- Should Composer's cloud copy accept quote appends to a draft, so the
+  web apps can Quote to Draft (item 13)?
+- Which reading faces to offer (item 14 proposes three), and whether the
+  two apps share the choice.
 
 ## Path from the small changes
 
@@ -132,3 +131,54 @@ look like every other AI tool.
 
 Every step ships on its own and follows the pre-flight checklist in
 MACUX.md: menu bar item, chord, VoiceOver label, Tab order.
+
+## Next: closing the gaps
+
+What steps 1 to 6 left undone, in the order to build it. Each item ships
+on its own, like the steps above.
+
+7. **Toolbar trim (done with the screenshots review).** The first run of
+   step 6 left DataPoints with about twenty toolbar buttons. Now: one
+   Group and Sort menu, bulk buttons only for a multi-selection, Refresh
+   on the sidebar only, Mark as Read and Bookmark in Customize Toolbar.
+   The reader's section tabs hide while the inspector is open, and
+   Composer shows one sidebar button instead of two.
+8. **Equal widths for the Quoting layout.** Add `applySplitLayout(name,
+   fractions:)` to `DPUI` beside `rememberSplitLayout`, so a preset can
+   set the divider positions it saves. Release DPUI 0.7.0, bump both
+   apps, and make Quoting split the reader and draft 50/50 (Composer's
+   main window) and tile the DataPoints window beside Composer's draft
+   window (`NSWindow` frames, left and right halves of the screen).
+   Writing gives the draft about two thirds.
+9. **One home per draft.** Opening a draft in a window closes it in the
+   Drafts tab and the draft pane, and opening it there brings its window
+   forward instead. `AppState.draftWindows` already knows which drafts
+   are in windows; the Drafts list marks them with a window glyph.
+10. **Window title and status in Composer.** The main window's title is
+    the section or the open draft's name; the subtitle is its status
+    (Saved, Unsaved, words). Draft windows already show the name. Backend
+    health stays in the sidebar footer.
+11. **Dragged quotes join Sources.** A drop of a cited quote adds the
+    article to the draft's Sources, as the menu command does: the drop
+    handler parses the citation line (`QuotePrefill.isCitedQuote`) and
+    calls the same `addSource` path, matching on URL so a second quote
+    from one article doesn't add it twice.
+12. **Story groups past 48 hours.** The backend detects groups for
+    `since` up to a week; DataPoints asks for the window the list shows
+    (Today, 7 days) instead of the default, and caches the result per
+    window. Older articles stay ungrouped.
+13. **The web apps.** The plan's look carries over without the Mac-only
+    parts: favicon and trailing-date rows, the verbs toolbar, Group by
+    Story as a view option, and an inspector panel in DataPoints' web
+    reader. Quote to Draft on the web posts the cited quote to Composer's
+    API, which needs the cloud copy to accept quote appends to a draft
+    (today it refuses all draft writes), so that part waits on a decision
+    about cloud drafts.
+14. **Reading faces.** Offer three faces for article and draft bodies
+    (New York, Charter, Iowan Old Style), set at 60 to 70 characters a
+    line, as a shared `DPUI.ReadingFace`. Each app keeps its own choice.
+
+Not planned: an inline favicon inside the draft text (the body is
+Markdown and has nowhere to keep an image that isn't content; the
+Sources list shows it), and a draft pane inside DataPoints (the draft
+is Composer's; Quoting and Writing tile the two apps instead).
