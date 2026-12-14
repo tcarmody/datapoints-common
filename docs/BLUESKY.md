@@ -87,10 +87,9 @@ look like every other AI tool.
 
 ## Open questions
 
-- Does the Draft surface in DataPoints edit Composer's draft through its
-  API, or only append quotes to it? Appending is far smaller.
-- Which draft does a quote go to when several are open? Probably the
-  frontmost draft window, else the last one used.
+- Which draft does a quote go to once several draft windows can be open?
+  Today it is the draft in Composer's draft pane, else a new one. With
+  windows, probably the frontmost draft window, else the last one used.
 - Where do the web apps stand? Drag between windows doesn't carry over;
   the menu command and the citation format do.
 - Chords for Quote to Draft and the inspector, checked against each app's
@@ -100,7 +99,12 @@ look like every other AI tool.
 ## Path from the small changes
 
 1. Quote to Draft as a menu command in DataPoints, appending a cited
-   blockquote to a Composer draft through its API. No new pane.
+   blockquote to Composer's current draft. No new pane. **Built**
+   (Reader > Quote to Draft, ⇧⌘', and the article's context menu). The
+   passage travels as a `composer://quote` link between the two Mac apps,
+   not through Composer's API: drafts are written only by the Composer on
+   the Mac, and its cloud copy, the one DataPoints' backend can reach,
+   refuses draft writes. DataPoints only appends; it does not edit drafts.
 2. Citations in Composer's draft: favicon, source, link back to the
    article. Drag and drop of a selection onto a draft.
 3. The draft in its own window; then the trailing Draft pane and the three
