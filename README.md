@@ -117,6 +117,11 @@ result.headline, result.summary, result.key_points, result.content_type
   `INSTRUCTION_PROMPT` (the task and the JSON it returns), and `CRITIC_PROMPT` (DataPoints'
   second pass on long articles and newsletters). Edit them there; each app picks up a change
   when it bumps dpcommon.
+- **House style**: `HOUSE_STYLE` is the sentence-level rules of the Data Points style guide
+  (the `style` repository, `guides/`), and sits in both the instructions and the critic prompt.
+  A change to one of those rules in the guide is a change here too. Both apps also run the
+  style tool's automatic fixes (`batchstyle.autofix`) over each summary, which catches what the
+  model misses.
 - **On Anthropic** the system prompt and the instructions are separate cache breakpoints, so
   after the first call only the article is billed in full. Other providers get both prompts and
   JSON mode where they support it.

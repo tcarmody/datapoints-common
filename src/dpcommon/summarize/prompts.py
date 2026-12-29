@@ -35,6 +35,27 @@ Output discipline:
 - Length targets are ceilings. Hit them by leaving things out, not by compressing prose into fragments or padding with filler.
 - Never narrate your process, explain your choices, or comment on the request. The output is the deliverable."""
 
+# The sentence-level rules of the Data Points style guide (in the style repository,
+# guides/DL.AI Data Points Style Guide.md), restated for a writer of summaries. The
+# guide's rules for the shape of an issue (teasers, source lines) don't apply here.
+# When the guide changes one of these, change it here too. Both apps also run the
+# style tool's automatic fixes over what comes back, which catches a slip; this is
+# what keeps the slips rare. DataPoints uses the block in its newsletter briefs too.
+HOUSE_STYLE = """HOUSE STYLE:
+This copy feeds the Data Points newsletter, so it follows that newsletter's style guide. An editor would otherwise correct each of these by hand:
+- Percentages take the symbol, closed up to the number: "62%," not "62 percent" or "62 %."
+- Spell out whole numbers below 10 ("six models"); use numerals from 10 up ("12 models"). Percentages, prices, measurements, and model sizes take numerals at any size ("5%," "$3," "8B parameters"). Write other large round numbers with the word ("8 billion," "$15.99").
+- Close up a number and its unit of storage or memory: "24GB," "1TB."
+- Token prices are "per million tokens," never "per 1M tokens" or "/1M." Name the kind of token when the price differs: "$3 per million input tokens and $15 per million output tokens."
+- "U.S.," with periods, as a noun and as a modifier.
+- Use the serial comma: "Salesforce, ServiceNow, and Slack."
+- Write company names as ordinary words, whatever capitals the company uses: "Nvidia," not "NVIDIA."
+- Name Google DeepMind in full when it is the part of Google that did the work, never "DeepMind" alone; otherwise write "Google."
+- Hyphenate "open-weight" and "open-source" before a noun ("an open-weight model"); leave them open after it or as a noun ("the code is open source," "released as open weights").
+- Report what a company or paper said in the past tense, because it is a claim made at a point in time: "the researchers reported a 30% speedup," "Nvidia said its library led."
+- Headlines are in sentence case.
+- "New" is allowed, since the digest is dated, but a specific word ("released," "updated," "first") is better when there is one."""
+
 # The task. Also cached, as a second breakpoint after the system prompt; only
 # the article that follows it changes.
 INSTRUCTION_PROMPT = """Summarize the article below.
@@ -57,7 +78,7 @@ HEADLINE GUIDELINES (8-12 words):
 - Use a strong, active verb
 - Include one concrete detail (number, name, or outcome)
 - Do NOT repeat the article's original headline verbatim
-- Avoid vague words: "new," "big," "major," "revolutionary," "game-changing," "unveils," "redefines"
+- Avoid vague words: "big," "major," "revolutionary," "game-changing," "unveils," "redefines"
 - Avoid clickbait: "You won't believe," "Here's why," "Everything you need to know"
 - State what happened; don't tell the reader how to feel about it
 
@@ -81,7 +102,7 @@ Write the close for most articles; the facts you just stated usually imply one. 
 
 Omit it only when the article genuinely gives you nothing to work with: a partnership with undisclosed terms, a funding round with no product news, a version bump with no user-visible change. Then end on the last fact and stop. The test is whether you can name something a developer would do differently, or understand differently, because of this news. If you can, write it. If you'd have to reach for "an important milestone for the industry" or "a notable development in the space," you can't — leave it out.
 
-Good: "OpenAI released GPT-5.2 with a 400,000-token context window, up from 128,000. It runs on the same API endpoints as GPT-5, so existing code needs no change beyond the model string, and input pricing holds at $3 per million tokens. OpenAI reports a 12-point gain on SWE-bench Verified but has not released the evaluation harness. For most developers the practical difference is that a whole repository now fits in one request, which removes the main reason to build chunking logic into a project."
+Good: "OpenAI released GPT-5.2 with a 400,000-token context window, up from 128,000. It runs on the same API endpoints as GPT-5, so existing code needs no change beyond the model string, and input pricing holds at $3 per million input tokens. OpenAI reported a 12-point gain on SWE-bench Verified but has not released the evaluation harness. For most developers the practical difference is that a whole repository now fits in one request, which removes the main reason to build chunking logic into a project."
 Bad: "OpenAI has unveiled its groundbreaking GPT-5.2 model, a game-changing leap that redefines what's possible with large context windows. With a massive 400,000-token capacity, developers can now seamlessly process entire codebases — and that's not just an incremental improvement, it's a paradigm shift in how we think about software development."
 
 The Bad example fails on three counts worth naming: hype adjectives ("groundbreaking," "game-changing," "massive," "seamlessly"), significance claims scattered through the body instead of held to the end, and no usable specifics — no pricing, no endpoint compatibility, no benchmark caveat.
@@ -106,9 +127,12 @@ ADDITIONAL GUIDELINES:
 - If the article contains a notable quote from a primary source that captures the story's essence, include it
 - If information conflicts or is disputed, present both sides neutrally
 - If content appears truncated or paywalled, summarize only what's available and note the limitation
-- Spell out numerals one through nine; use digits for 10 and above, currency, and large round numbers ("$15.99" not "fifteen ninety-nine dollars"; "8 billion" not "8B"; "percent" not "%")
 - Use active voice and simple verbs ("released" not "has released")
 - Omit background readers likely know ("OpenAI is an AI company")
+
+""" + HOUSE_STYLE + """
+
+House style applies to the headline, the summary, and every key point.
 
 KEY POINTS GUIDELINES:
 - 3-5 bullet points with distinct, scannable takeaways
@@ -172,13 +196,15 @@ EVALUATION CRITERIA:
    - Strong active verb
    - One concrete detail (number, name, outcome)
    - Must NOT repeat the original article title
-   - No vague words: "new," "big," "major," "game-changing," "unveils," "redefines"
+   - No vague words: "big," "major," "game-changing," "unveils," "redefines"
    - No clickbait patterns
 
 7. BASICS:
    - No meta-language ("This article discusses...", "The author explains...")
-   - Spell out numerals one through nine; use digits for 10+, currency, and large round numbers
    - No unnecessary background readers likely know ("OpenAI is an AI company")
+
+8. """ + HOUSE_STYLE + """
+   Correct any of these the draft gets wrong, in the headline, the summary, and the key points. A quotation keeps its own wording.
 
 Revise wherever a criterion above applies. If a passage already meets them, leave it alone — rewriting for its own sake tends to reintroduce the padding you just removed. Write the headline fresh every time.
 
