@@ -21,10 +21,11 @@ import json
 from dataclasses import dataclass, field
 
 from ..llm import AnthropicProvider, LLMProvider, ModelTier
-from .prompts import CRITIC_PROMPT, INSTRUCTION_PROMPT, SYSTEM_PROMPT
+from .prompts import CRITIC_PROMPT, HOUSE_STYLE, INSTRUCTION_PROMPT, SYSTEM_PROMPT
 
 __all__ = [
     "CRITIC_PROMPT",
+    "HOUSE_STYLE",
     "INSTRUCTION_PROMPT",
     "MAX_CONTENT_LENGTH",
     "MAX_OUTPUT_TOKENS",

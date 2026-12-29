@@ -15,6 +15,7 @@ import pytest
 from dpcommon.llm import AnthropicProvider, LLMProvider, LLMResponse, ModelTier, ProviderCapabilities
 from dpcommon.summarize import (
     CRITIC_PROMPT,
+    HOUSE_STYLE,
     INSTRUCTION_PROMPT,
     MAX_CONTENT_LENGTH,
     SYSTEM_PROMPT,
@@ -44,6 +45,23 @@ def test_prompts_ask_for_the_four_keys_the_parser_reads():
     assert '"revisions_made"' in CRITIC_PROMPT
     assert "software developers" in SYSTEM_PROMPT
     assert "technology columnist" not in SYSTEM_PROMPT  # the voice both apps retired
+
+
+def test_both_passes_carry_the_house_style():
+    assert HOUSE_STYLE in INSTRUCTION_PROMPT
+    assert HOUSE_STYLE in CRITIC_PROMPT
+    for rule in ('"62%,"', '"U.S.,"', "serial comma", "per million tokens", "Google DeepMind",
+                 '"24GB,"', '"Nvidia,"', "past tense", "sentence case"):
+        assert rule in HOUSE_STYLE, rule
+
+
+def test_prompts_no_longer_contradict_the_data_points_guide():
+    for prompt in (INSTRUCTION_PROMPT, CRITIC_PROMPT):
+        assert '"percent" not "%"' not in prompt
+        assert '"8 billion" not "8B"' not in prompt
+        assert 'words: "new,"' not in prompt  # the guide allows "new"
+    # The worked example follows the rules it sits beside.
+    assert "$3 per million input tokens. OpenAI reported a 12-point gain" in INSTRUCTION_PROMPT
 
 
 # ---------------------------------------------------------------------------
