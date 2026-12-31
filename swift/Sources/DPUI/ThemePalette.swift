@@ -1,5 +1,24 @@
-import AppKit
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
+
+/// The system colors the Auto palette follows, named once for both platforms.
+private enum SystemColor {
+    #if os(macOS)
+    static let background = Color(NSColor.textBackgroundColor)
+    static let text = Color(NSColor.textColor)
+    static let secondaryText = Color(NSColor.secondaryLabelColor)
+    static let chrome = Color(NSColor.controlBackgroundColor)
+    #else
+    static let background = Color(UIColor.systemBackground)
+    static let text = Color(UIColor.label)
+    static let secondaryText = Color(UIColor.secondaryLabel)
+    static let chrome = Color(UIColor.secondarySystemBackground)
+    #endif
+}
 
 /// The seven reading palettes both apps offer. Each app keeps its own theme
 /// type (DataPoints' ArticleTheme adds reader CSS; Composer's AppTheme adds
@@ -51,7 +70,7 @@ public enum ThemePalette: String, CaseIterable, Identifiable, Sendable {
 
     public var backgroundColor: Color {
         switch self {
-        case .auto: return Color(NSColor.textBackgroundColor)
+        case .auto: return SystemColor.background
         case .manuscript: return Color(red: 0.973, green: 0.957, blue: 0.914)
         case .noir: return .black
         case .ember: return Color(red: 0.110, green: 0.098, blue: 0.090)
@@ -63,7 +82,7 @@ public enum ThemePalette: String, CaseIterable, Identifiable, Sendable {
 
     public var textColor: Color {
         switch self {
-        case .auto: return Color(NSColor.textColor)
+        case .auto: return SystemColor.text
         case .manuscript: return Color(red: 0.173, green: 0.141, blue: 0.086)
         case .noir: return .white
         case .ember: return Color(red: 0.980, green: 0.961, blue: 0.941)
@@ -75,7 +94,7 @@ public enum ThemePalette: String, CaseIterable, Identifiable, Sendable {
 
     public var secondaryTextColor: Color {
         switch self {
-        case .auto: return Color(NSColor.secondaryLabelColor)
+        case .auto: return SystemColor.secondaryText
         case .manuscript: return Color(red: 0.361, green: 0.314, blue: 0.251)
         case .noir: return Color(red: 0.533, green: 0.533, blue: 0.533)
         case .ember: return Color(red: 0.659, green: 0.635, blue: 0.620)
@@ -101,7 +120,7 @@ public enum ThemePalette: String, CaseIterable, Identifiable, Sendable {
     /// they read as chrome rather than body.
     public var chromeBackground: Color {
         switch self {
-        case .auto: return Color(NSColor.controlBackgroundColor)
+        case .auto: return SystemColor.chrome
         case .manuscript: return Color(red: 0.937, green: 0.918, blue: 0.871)
         case .noir: return Color(red: 0.094, green: 0.094, blue: 0.094)
         case .ember: return Color(red: 0.149, green: 0.133, blue: 0.122)

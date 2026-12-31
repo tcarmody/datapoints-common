@@ -2,11 +2,12 @@
 import PackageDescription
 
 // DPUI: the shared UI language for the DataPoints and Composer Mac apps
-// (docs/UI-LANGUAGE.md). Both apps depend on this package by tag, the way
-// their Python side pins dpcommon. The Python package ignores this file.
+// (docs/UI-LANGUAGE.md), and for Reader on iOS. The apps depend on this
+// package by tag, the way their Python side pins dpcommon. The Python package
+// ignores this file.
 let package = Package(
     name: "DPUI",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "DPUI", targets: ["DPUI"]),
     ],
