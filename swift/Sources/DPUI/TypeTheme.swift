@@ -141,7 +141,7 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
         if let face = textFace { return face.cssFontFamily }
         switch self {
         case .wire: return "Charter, 'Bitstream Charter', Georgia, serif"
-        case .metro: return "'Avenir Next', Avenir, -apple-system, 'Helvetica Neue', sans-serif"
+        case .metro: return "Avenir, 'Avenir Next', -apple-system, 'Helvetica Neue', sans-serif"
         default: return TypeTheme.systemSerifCSS
         }
     }
