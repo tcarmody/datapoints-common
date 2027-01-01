@@ -16,6 +16,8 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
     case wire
     /// New York for headlines and text: the system pair, nothing bundled.
     case standard
+    /// San Francisco heavy over Avenir: all sans, nothing bundled.
+    case metro
     /// EB Garamond throughout.
     case paperback
 
@@ -29,6 +31,7 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
         case .bulletin: return "Bulletin"
         case .wire: return "Wire"
         case .standard: return "Standard"
+        case .metro: return "Metro"
         case .paperback: return "Paperback"
         }
     }
@@ -39,29 +42,37 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
         case .bulletin: return "Quieter Schibsted Grotesk headlines, Literata text"
         case .wire: return "Bold Schibsted Grotesk headlines, Charter text"
         case .standard: return "New York headlines and text, as the system sets them"
+        case .metro: return "Heavy San Francisco headlines, Avenir text"
         case .paperback: return "EB Garamond headlines and text"
         }
     }
 
     // MARK: Faces
 
-    /// The bundled face headlines use, or nil for the system serif.
+    /// The bundled face headlines use, or nil for a system face
+    /// (`headlineDesign` says which).
     public var headlineFace: BundledFont? {
         switch self {
         case .frontPage: return .libreFranklin
         case .bulletin, .wire: return .schibstedGrotesk
-        case .standard: return nil
+        case .standard, .metro: return nil
         case .paperback: return .ebGaramond
         }
     }
 
+    /// The system design headlines use when `headlineFace` is nil: New York
+    /// for Standard, San Francisco for Metro.
+    public var headlineDesign: Font.Design {
+        self == .standard ? .serif : .default
+    }
+
     /// The bundled face article text uses, or nil for a face the system
-    /// ships (Charter, New York).
+    /// ships (Charter, New York, Avenir).
     public var textFace: BundledFont? {
         switch self {
         case .frontPage: return .newsreader
         case .bulletin: return .literata
-        case .wire, .standard: return nil
+        case .wire, .standard, .metro: return nil
         case .paperback: return .ebGaramond
         }
     }
@@ -69,7 +80,7 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
     /// Headline weight for an unread article, as a CSS number.
     public var headlineCSSWeight: Int {
         switch self {
-        case .frontPage, .wire: return 800
+        case .frontPage, .wire, .metro: return 800
         case .bulletin, .paperback: return 600
         case .standard: return 700
         }
@@ -78,7 +89,7 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
     /// Headline weight once the article is read.
     public var readHeadlineCSSWeight: Int {
         switch self {
-        case .frontPage, .wire: return 600
+        case .frontPage, .wire, .metro: return 600
         case .bulletin, .paperback, .standard: return 400
         }
     }
@@ -116,25 +127,27 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
             // by a PostScript name (Libre Franklin's default instance is Thin).
             return Font.custom(face.family, size: scaled).weight(weight)
         }
-        return Font.system(size: scaled, weight: weight, design: .serif)
+        return Font.system(size: scaled, weight: weight, design: headlineDesign)
     }
 
     // MARK: CSS (the reader's web view)
 
     public var headlineCSSFontFamily: String {
-        headlineFace?.cssFontFamily ?? TypeTheme.systemSerifCSS
+        if let face = headlineFace { return face.cssFontFamily }
+        return self == .metro ? TypeTheme.systemSansCSS : TypeTheme.systemSerifCSS
     }
 
     public var textCSSFontFamily: String {
         if let face = textFace { return face.cssFontFamily }
         switch self {
         case .wire: return "Charter, 'Bitstream Charter', Georgia, serif"
+        case .metro: return "'Avenir Next', Avenir, -apple-system, 'Helvetica Neue', sans-serif"
         default: return TypeTheme.systemSerifCSS
         }
     }
 
     /// `@font-face` rules for the bundled faces this theme uses, for a
-    /// WKWebView. Empty for Standard, which bundles nothing.
+    /// WKWebView. Empty for Standard and Metro, which bundle nothing.
     public var fontFaceCSS: String {
         var seen: [BundledFont] = []
         for face in [headlineFace, textFace].compactMap({ $0 }) where !seen.contains(face) {
@@ -143,6 +156,7 @@ public enum TypeTheme: String, CaseIterable, Identifiable, Sendable {
         return seen.map { BundledFont.fontFaceCSS(for: $0.cssFontFamily) }.joined(separator: "\n")
     }
 
+    static let systemSansCSS = "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif"
     static let systemSerifCSS = "ui-serif, 'New York', 'Iowan Old Style', Georgia, serif"
 
     static func weight(_ css: Int) -> Font.Weight {

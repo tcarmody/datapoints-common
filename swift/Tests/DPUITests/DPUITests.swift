@@ -127,7 +127,7 @@ final class TypeThemeTests: XCTestCase {
         XCTAssertEqual(TypeTheme.default, .frontPage)
         XCTAssertEqual(TypeTheme(rawValue: "front_page"), .frontPage)
         XCTAssertEqual(Set(TypeTheme.allCases.map(\.rawValue)),
-                       ["front_page", "bulletin", "wire", "standard", "paperback"])
+                       ["front_page", "bulletin", "wire", "standard", "metro", "paperback"])
         XCTAssertEqual(Set(TypeTheme.allCases.map(\.label)).count, TypeTheme.allCases.count)
     }
 
@@ -140,6 +140,11 @@ final class TypeThemeTests: XCTestCase {
         XCTAssertNil(TypeTheme.wire.textFace)
         XCTAssertTrue(TypeTheme.wire.textCSSFontFamily.hasPrefix("Charter"))
         XCTAssertNil(TypeTheme.standard.headlineFace)
+        XCTAssertEqual(TypeTheme.standard.headlineDesign, .serif)
+        XCTAssertNil(TypeTheme.metro.headlineFace)
+        XCTAssertEqual(TypeTheme.metro.headlineDesign, .default)
+        XCTAssertEqual(TypeTheme.metro.headlineCSSWeight, 800)
+        XCTAssertTrue(TypeTheme.metro.textCSSFontFamily.contains("Avenir"))
         for theme in TypeTheme.allCases {
             XCTAssertGreaterThan(theme.headlineCSSWeight, theme.readHeadlineCSSWeight, theme.label)
         }
@@ -147,6 +152,7 @@ final class TypeThemeTests: XCTestCase {
 
     func testFontFaceCSSCoversOnlyBundledFaces() {
         XCTAssertEqual(TypeTheme.standard.fontFaceCSS, "")
+        XCTAssertEqual(TypeTheme.metro.fontFaceCSS, "")
         let frontPage = TypeTheme.frontPage.fontFaceCSS
         XCTAssertTrue(frontPage.contains("font-family: 'Libre Franklin'"))
         XCTAssertTrue(frontPage.contains("font-family: 'Newsreader'"))
