@@ -427,7 +427,7 @@ wheels = [
 
 [[package]]
 name = "dpcommon"
-version = "0.8.0"
+version = "0.8.5"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },

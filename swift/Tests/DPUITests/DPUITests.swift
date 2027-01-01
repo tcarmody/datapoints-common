@@ -106,11 +106,60 @@ final class BundledFontTests: XCTestCase {
         XCTAssertTrue(css.contains("font-family: 'Courier Prime'"))
         XCTAssertFalse(css.contains("EB Garamond"))
         XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.ebGaramond.cssFontFamily).contains("font-weight: 400 800"))
+        XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.libreFranklin.cssFontFamily).contains("font-weight: 100 900"))
+        let newsreader = BundledFont.fontFaceCSS(for: BundledFont.newsreader.cssFontFamily)
+        XCTAssertEqual(newsreader.components(separatedBy: "@font-face").count - 1, 2)
+        XCTAssertTrue(newsreader.contains("font-family: 'Newsreader'"))
+        XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.schibstedGrotesk.cssFontFamily).contains("font-weight: 400 900"))
+        // Literata's fallback list names Charter, a system face: no rule for it.
+        XCTAssertEqual(BundledFont.fontFaceCSS(for: BundledFont.literata.cssFontFamily).components(separatedBy: "@font-face").count - 1, 2)
     }
 
     func testNamedMatchesFamilyOrCSSList() {
         XCTAssertEqual(BundledFont.named("EB Garamond"), .ebGaramond)
         XCTAssertEqual(BundledFont.named(BundledFont.courierPrime.cssFontFamily), .courierPrime)
         XCTAssertNil(BundledFont.named("Avenir Next"))
+    }
+}
+
+final class TypeThemeTests: XCTestCase {
+    func testDefaultAndStoredNames() {
+        XCTAssertEqual(TypeTheme.default, .frontPage)
+        XCTAssertEqual(TypeTheme(rawValue: "front_page"), .frontPage)
+        XCTAssertEqual(Set(TypeTheme.allCases.map(\.rawValue)),
+                       ["front_page", "bulletin", "wire", "standard", "metro", "paperback"])
+        XCTAssertEqual(Set(TypeTheme.allCases.map(\.label)).count, TypeTheme.allCases.count)
+    }
+
+    func testFacesAndWeights() {
+        XCTAssertEqual(TypeTheme.frontPage.headlineFace, .libreFranklin)
+        XCTAssertEqual(TypeTheme.frontPage.textFace, .newsreader)
+        XCTAssertEqual(TypeTheme.frontPage.headlineCSSWeight, 800)
+        XCTAssertEqual(TypeTheme.bulletin.headlineCSSWeight, 600)
+        XCTAssertEqual(TypeTheme.wire.headlineFace, .schibstedGrotesk)
+        XCTAssertNil(TypeTheme.wire.textFace)
+        XCTAssertTrue(TypeTheme.wire.textCSSFontFamily.hasPrefix("Charter"))
+        XCTAssertNil(TypeTheme.standard.headlineFace)
+        XCTAssertEqual(TypeTheme.standard.headlineDesign, .serif)
+        XCTAssertNil(TypeTheme.metro.headlineFace)
+        XCTAssertEqual(TypeTheme.metro.headlineDesign, .default)
+        XCTAssertEqual(TypeTheme.metro.headlineCSSWeight, 800)
+        XCTAssertTrue(TypeTheme.metro.textCSSFontFamily.contains("Avenir"))
+        for theme in TypeTheme.allCases {
+            XCTAssertGreaterThan(theme.headlineCSSWeight, theme.readHeadlineCSSWeight, theme.label)
+        }
+    }
+
+    func testFontFaceCSSCoversOnlyBundledFaces() {
+        XCTAssertEqual(TypeTheme.standard.fontFaceCSS, "")
+        XCTAssertEqual(TypeTheme.metro.fontFaceCSS, "")
+        let frontPage = TypeTheme.frontPage.fontFaceCSS
+        XCTAssertTrue(frontPage.contains("font-family: 'Libre Franklin'"))
+        XCTAssertTrue(frontPage.contains("font-family: 'Newsreader'"))
+        let wire = TypeTheme.wire.fontFaceCSS
+        XCTAssertTrue(wire.contains("font-family: 'Schibsted Grotesk'"))
+        XCTAssertFalse(wire.contains("Charter"))
+        // Paperback uses one face twice; its rules appear once.
+        XCTAssertEqual(TypeTheme.paperback.fontFaceCSS.components(separatedBy: "@font-face").count - 1, 2)
     }
 }

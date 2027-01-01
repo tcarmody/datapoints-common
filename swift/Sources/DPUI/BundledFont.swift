@@ -1,9 +1,11 @@
 import CoreText
 import Foundation
 
-// The reading faces macOS doesn't ship, bundled with DPUI so both apps
-// offer the same ones (docs/BLUESKY.md, item 14). Both are free under the
-// SIL Open Font License; the licence files sit beside the fonts.
+// The faces macOS and iOS don't ship, bundled with DPUI so both apps
+// offer the same ones (docs/BLUESKY.md, item 14). The type themes
+// (TypeTheme.swift) draw on them: Libre Franklin and Schibsted Grotesk for
+// headlines, Newsreader and Literata for article text. All are free under
+// the SIL Open Font License; the licence files sit beside the fonts.
 //
 // The app registers them once at launch with `BundledFont.registerAll()`.
 // That makes them usable by name in AppKit and SwiftUI. A WKWebView renders
@@ -13,12 +15,20 @@ import Foundation
 public enum BundledFont: String, CaseIterable, Sendable {
     case ebGaramond
     case courierPrime
+    case libreFranklin
+    case newsreader
+    case schibstedGrotesk
+    case literata
 
     /// The family name AppKit, SwiftUI and CSS know it by.
     public var family: String {
         switch self {
         case .ebGaramond: return "EB Garamond"
         case .courierPrime: return "Courier Prime"
+        case .libreFranklin: return "Libre Franklin"
+        case .newsreader: return "Newsreader"
+        case .schibstedGrotesk: return "Schibsted Grotesk"
+        case .literata: return "Literata"
         }
     }
 
@@ -27,6 +37,10 @@ public enum BundledFont: String, CaseIterable, Sendable {
         switch self {
         case .ebGaramond: return "'EB Garamond', 'Iowan Old Style', Georgia, serif"
         case .courierPrime: return "'Courier Prime', 'Courier New', Courier, monospace"
+        case .libreFranklin: return "'Libre Franklin', 'Helvetica Neue', -apple-system, sans-serif"
+        case .newsreader: return "Newsreader, 'New York', 'Iowan Old Style', Georgia, serif"
+        case .schibstedGrotesk: return "'Schibsted Grotesk', 'Helvetica Neue', -apple-system, sans-serif"
+        case .literata: return "Literata, Charter, Georgia, serif"
         }
     }
 
@@ -50,6 +64,26 @@ public enum BundledFont: String, CaseIterable, Sendable {
                 Face(file: "CourierPrime-Bold.ttf", italic: false, weight: "700"),
                 Face(file: "CourierPrime-Italic.ttf", italic: true, weight: "400"),
                 Face(file: "CourierPrime-BoldItalic.ttf", italic: true, weight: "700"),
+            ]
+        case .libreFranklin:
+            return [
+                Face(file: "LibreFranklin-VF.ttf", italic: false, weight: "100 900"),
+                Face(file: "LibreFranklin-Italic-VF.ttf", italic: true, weight: "100 900"),
+            ]
+        case .newsreader:
+            return [
+                Face(file: "Newsreader-VF.ttf", italic: false, weight: "200 800"),
+                Face(file: "Newsreader-Italic-VF.ttf", italic: true, weight: "200 800"),
+            ]
+        case .schibstedGrotesk:
+            return [
+                Face(file: "SchibstedGrotesk-VF.ttf", italic: false, weight: "400 900"),
+                Face(file: "SchibstedGrotesk-Italic-VF.ttf", italic: true, weight: "400 900"),
+            ]
+        case .literata:
+            return [
+                Face(file: "Literata-VF.ttf", italic: false, weight: "200 900"),
+                Face(file: "Literata-Italic-VF.ttf", italic: true, weight: "200 900"),
             ]
         }
     }
