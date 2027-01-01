@@ -106,6 +106,10 @@ final class BundledFontTests: XCTestCase {
         XCTAssertTrue(css.contains("font-family: 'Courier Prime'"))
         XCTAssertFalse(css.contains("EB Garamond"))
         XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.ebGaramond.cssFontFamily).contains("font-weight: 400 800"))
+        XCTAssertTrue(BundledFont.fontFaceCSS(for: BundledFont.libreFranklin.cssFontFamily).contains("font-weight: 100 900"))
+        let newsreader = BundledFont.fontFaceCSS(for: BundledFont.newsreader.cssFontFamily)
+        XCTAssertEqual(newsreader.components(separatedBy: "@font-face").count - 1, 2)
+        XCTAssertTrue(newsreader.contains("font-family: 'Newsreader'"))
     }
 
     func testNamedMatchesFamilyOrCSSList() {

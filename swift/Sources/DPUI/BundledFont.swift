@@ -1,9 +1,10 @@
 import CoreText
 import Foundation
 
-// The reading faces macOS doesn't ship, bundled with DPUI so both apps
-// offer the same ones (docs/BLUESKY.md, item 14). Both are free under the
-// SIL Open Font License; the licence files sit beside the fonts.
+// The faces macOS and iOS don't ship, bundled with DPUI so both apps
+// offer the same ones (docs/BLUESKY.md, item 14). Libre Franklin is
+// Reader's headline face and Newsreader its article face. All are free
+// under the SIL Open Font License; the licence files sit beside the fonts.
 //
 // The app registers them once at launch with `BundledFont.registerAll()`.
 // That makes them usable by name in AppKit and SwiftUI. A WKWebView renders
@@ -13,12 +14,16 @@ import Foundation
 public enum BundledFont: String, CaseIterable, Sendable {
     case ebGaramond
     case courierPrime
+    case libreFranklin
+    case newsreader
 
     /// The family name AppKit, SwiftUI and CSS know it by.
     public var family: String {
         switch self {
         case .ebGaramond: return "EB Garamond"
         case .courierPrime: return "Courier Prime"
+        case .libreFranklin: return "Libre Franklin"
+        case .newsreader: return "Newsreader"
         }
     }
 
@@ -27,6 +32,8 @@ public enum BundledFont: String, CaseIterable, Sendable {
         switch self {
         case .ebGaramond: return "'EB Garamond', 'Iowan Old Style', Georgia, serif"
         case .courierPrime: return "'Courier Prime', 'Courier New', Courier, monospace"
+        case .libreFranklin: return "'Libre Franklin', 'Helvetica Neue', -apple-system, sans-serif"
+        case .newsreader: return "Newsreader, 'New York', 'Iowan Old Style', Georgia, serif"
         }
     }
 
@@ -50,6 +57,16 @@ public enum BundledFont: String, CaseIterable, Sendable {
                 Face(file: "CourierPrime-Bold.ttf", italic: false, weight: "700"),
                 Face(file: "CourierPrime-Italic.ttf", italic: true, weight: "400"),
                 Face(file: "CourierPrime-BoldItalic.ttf", italic: true, weight: "700"),
+            ]
+        case .libreFranklin:
+            return [
+                Face(file: "LibreFranklin-VF.ttf", italic: false, weight: "100 900"),
+                Face(file: "LibreFranklin-Italic-VF.ttf", italic: true, weight: "100 900"),
+            ]
+        case .newsreader:
+            return [
+                Face(file: "Newsreader-VF.ttf", italic: false, weight: "200 800"),
+                Face(file: "Newsreader-Italic-VF.ttf", italic: true, weight: "200 800"),
             ]
         }
     }

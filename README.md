@@ -197,8 +197,8 @@ the per-pane text scale (`FontScaleSteps`, `\.paneFontScale`,
 `Font.TextStyle.macPointSize`), and `rememberSplitLayout(_:)`, which saves the
 pane widths of the split view a pane sits in when you drag a divider and puts
 them back at launch (on iOS, where split views size their own columns, it does nothing). The
-Auto palette follows the system's colors on each platform. It also bundles two reading faces macOS doesn't ship,
-EB Garamond and Courier Prime (SIL Open Font License, licences beside them in
+Auto palette follows the system's colors on each platform. It also bundles four faces macOS and iOS don't ship,
+EB Garamond, Courier Prime, Libre Franklin (Reader's headline face) and Newsreader (its article face) (SIL Open Font License, licences beside them in
 `swift/Sources/DPUI/Fonts`): call `BundledFont.registerAll()` once at launch,
 then use them by family name; a WKWebView, which can't see fonts registered in
 the app, gets them from `BundledFont.fontFaceCSS(for:)`. `dpcommon-macapp`
