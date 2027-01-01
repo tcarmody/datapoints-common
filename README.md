@@ -190,12 +190,14 @@ so a contract change can't ship by accident.
 
 ## `DPUI` (Swift)
 
-The UI tokens both Mac apps share (docs/UI-LANGUAGE.md, S1): `Spacing`,
+The UI tokens both Mac apps share (docs/UI-LANGUAGE.md, S1), which Reader on iOS uses too
+(the package builds for macOS 14 and iOS 17): `Spacing`,
 `StatusTone`, `ListDensity`, `ThemePalette` (the seven reading palettes) and
 the per-pane text scale (`FontScaleSteps`, `\.paneFontScale`,
 `Font.TextStyle.macPointSize`), and `rememberSplitLayout(_:)`, which saves the
 pane widths of the split view a pane sits in when you drag a divider and puts
-them back at launch. It also bundles two reading faces macOS doesn't ship,
+them back at launch (on iOS, where split views size their own columns, it does nothing). The
+Auto palette follows the system's colors on each platform. It also bundles two reading faces macOS doesn't ship,
 EB Garamond and Courier Prime (SIL Open Font License, licences beside them in
 `swift/Sources/DPUI/Fonts`): call `BundledFont.registerAll()` once at launch,
 then use them by family name; a WKWebView, which can't see fonts registered in
@@ -213,7 +215,8 @@ adds it to its `Package.swift`:
 
 and `import DPUI` in each file that uses a token. Each app keeps its own theme
 type (reader CSS in DataPoints, surface roles in Composer) and takes the colors
-from `ThemePalette`. Test with `swift test` (needs a Mac).
+from `ThemePalette`. Test with `swift test` (needs a Mac). To check the iOS build, which needs
+Xcode: `xcodebuild -scheme DPUI -destination 'generic/platform=iOS Simulator' build`.
 
 ## `dpcommon-macapp`
 

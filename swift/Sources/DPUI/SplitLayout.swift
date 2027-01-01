@@ -1,6 +1,8 @@
+import SwiftUI
+#if os(macOS)
 import AppKit
 import ObjectiveC
-import SwiftUI
+#endif
 
 // Remembered pane widths for both apps.
 //
@@ -16,6 +18,9 @@ import SwiftUI
 // the pane widths when you drag a divider, and puts them back when the split
 // view appears or its set of panes changes. None of that touches SwiftUI
 // state, so dragging stays as smooth as AppKit's own.
+//
+// iOS has no dividers to drag: a split view there sizes its own columns. The
+// modifier does nothing on iOS, so a view shared with the Mac can keep it.
 
 extension View {
     /// Remembers the widths of the panes in the split view this view sits in.
@@ -25,7 +30,11 @@ extension View {
     /// hide), fold that into the name so each arrangement keeps its own
     /// widths: `"main.sidebar-\(showSidebar)"`.
     public func rememberSplitLayout(_ name: String, defaults: UserDefaults = .standard) -> some View {
-        background(SplitLayoutAnchor(name: name, defaults: defaults).accessibilityHidden(true))
+        #if os(macOS)
+        return background(SplitLayoutAnchor(name: name, defaults: defaults).accessibilityHidden(true))
+        #else
+        return self
+        #endif
     }
 }
 
@@ -70,6 +79,8 @@ public enum SplitLayout {
         "DPUI.splitLayout.\(name).\(paneCount)"
     }
 }
+
+#if os(macOS)
 
 // MARK: - AppKit
 
@@ -225,3 +236,5 @@ final class SplitLayoutKeeper: NSObject {
         }
     }
 }
+
+#endif

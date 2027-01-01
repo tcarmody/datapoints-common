@@ -1,5 +1,10 @@
 import XCTest
+import SwiftUI
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 @testable import DPUI
 
 final class DPUITests: XCTestCase {
@@ -14,11 +19,31 @@ final class DPUITests: XCTestCase {
         XCTAssertNil(ThemePalette.auto.colorScheme)
     }
 
+    func testAutoPaletteFollowsTheSystemInBothAppearances() {
+        // Auto takes its colors from the system, which gives a light and a
+        // dark version; a fixed palette is the same in both.
+        let light = EnvironmentValues.with(.light), dark = EnvironmentValues.with(.dark)
+        XCTAssertNotEqual(ThemePalette.auto.backgroundColor.resolve(in: light),
+                          ThemePalette.auto.backgroundColor.resolve(in: dark))
+        XCTAssertNotEqual(ThemePalette.auto.textColor.resolve(in: light),
+                          ThemePalette.auto.textColor.resolve(in: dark))
+        XCTAssertEqual(ThemePalette.ember.backgroundColor.resolve(in: light),
+                       ThemePalette.ember.backgroundColor.resolve(in: dark))
+    }
+
     func testDensityRawValuesAndPreview() {
         XCTAssertEqual(ListDensity.allCases.map(\.rawValue), ["compact", "comfortable", "spacious"])
         XCTAssertFalse(ListDensity.compact.showSummaryPreview)
         XCTAssertTrue(ListDensity.spacious.showSummaryPreview)
         XCTAssertEqual(ListDensity.comfortable.verticalPadding, Spacing.small)
+    }
+}
+
+private extension EnvironmentValues {
+    static func with(_ scheme: ColorScheme) -> EnvironmentValues {
+        var values = EnvironmentValues()
+        values.colorScheme = scheme
+        return values
     }
 }
 
@@ -56,6 +81,7 @@ final class BundledFontTests: XCTestCase {
         XCTAssertNotNil(BundledFont.fontsDirectory, "DPUI's Fonts folder wasn't found")
         XCTAssertTrue(BundledFont.registerAll())
         XCTAssertTrue(BundledFont.registerAll(), "a second call must still succeed")
+        #if os(macOS)
         for font in BundledFont.allCases {
             XCTAssertNotNil(NSFont(name: font.family, size: 14) ?? NSFont(descriptor: NSFontDescriptor(fontAttributes: [.family: font.family]), size: 14),
                             "\(font.family) isn't usable after registering")
@@ -65,6 +91,12 @@ final class BundledFontTests: XCTestCase {
         let courierBold = NSFontManager.shared.font(withFamily: "Courier Prime", traits: .boldFontMask, weight: 9, size: 14)
         XCTAssertEqual(courierBold?.familyName, "Courier Prime")
         XCTAssertTrue(courierBold.map { NSFontManager.shared.traits(of: $0).contains(.boldFontMask) } ?? false)
+        #else
+        for font in BundledFont.allCases {
+            XCTAssertFalse(UIFont.fontNames(forFamilyName: font.family).isEmpty,
+                           "\(font.family) isn't usable after registering")
+        }
+        #endif
     }
 
     func testFontFaceCSSOnlyForTheFacesNamed() {
